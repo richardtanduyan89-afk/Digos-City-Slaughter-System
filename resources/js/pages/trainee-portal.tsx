@@ -820,7 +820,7 @@ export default function TraineePortal(props: TraineePortalPageProps) {
                                                                             href={`/storage/${f.file_path}`}
                                                                             target="_blank"
                                                                             rel="noreferrer"
-                                                                            className="mt-0.5 inline-block text-xs font-semibold text-[#1864c9] hover:underline"
+                                                                            className="mt-0.5 inline-block text-xs font-semibold text-[#0b4399] hover:underline"
                                                                         >
                                                                             View
                                                                             File

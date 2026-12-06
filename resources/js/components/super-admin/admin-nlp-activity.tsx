@@ -626,8 +626,7 @@ export function ManageUsersModule({
         );
     };
 
-    const handleSaveUserAccess = (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleSaveUserAccess = () => {
         if (!accessTarget) return;
         setSavingAccess(true);
         setAccessError('');
@@ -853,19 +852,26 @@ export function ManageUsersModule({
                         </button>
                     </div>
 
-                    <div className="rounded-xl border border-[#e4e7ec] bg-white p-3">
+                    <div
+                        className={`rounded-xl border bg-white p-3 transition ${
+                            accessTarget
+                                ? 'border-[#0b4399]'
+                                : 'border-[#e4e7ec]'
+                        }`}
+                    >
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <span className="sa-tabular text-xs font-bold tracking-wide text-[#111318] uppercase">
-                                Modules ({role === 'Super Admin' ? moduleEntries.length : createPermissions.length}/
-                                {moduleEntries.length})
+                                {accessTarget
+                                    ? `Module Access — ${accessTarget.name} (${accessTarget.role}) · ${draftPermissions.length}/${moduleEntries.length}`
+                                    : `Modules (${role === 'Super Admin' ? moduleEntries.length : createPermissions.length}/${moduleEntries.length})`}
                             </span>
-                            {role !== 'Super Admin' && (
-                                <div className="flex items-center gap-1.5">
+                            {accessTarget ? (
+                                <div className="flex flex-wrap items-center gap-1.5">
                                     <button
                                         type="button"
                                         className="sa-btn-light px-2.5 py-1 text-[11px]"
                                         onClick={() =>
-                                            setCreatePermissions(
+                                            setDraftPermissions(
                                                 moduleEntries.map(([k]) => k),
                                             )
                                         }
@@ -876,8 +882,10 @@ export function ManageUsersModule({
                                         type="button"
                                         className="sa-btn-light px-2.5 py-1 text-[11px]"
                                         onClick={() =>
-                                            setCreatePermissions(
-                                                roleDefaults[role] ?? [],
+                                            setDraftPermissions(
+                                                roleDefaults[
+                                                    accessTarget.role
+                                                ] ?? [],
                                             )
                                         }
                                     >
@@ -886,25 +894,89 @@ export function ManageUsersModule({
                                     <button
                                         type="button"
                                         className="sa-btn-light px-2.5 py-1 text-[11px]"
-                                        onClick={() => setCreatePermissions([])}
+                                        onClick={() => setDraftPermissions([])}
                                     >
                                         Clear
                                     </button>
+                                    <button
+                                        type="button"
+                                        className="sa-btn-light px-2.5 py-1 text-[11px]"
+                                        onClick={() => setAccessTarget(null)}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="sa-btn-dark h-[28px] px-3 text-[11px]"
+                                        disabled={savingAccess}
+                                        onClick={handleSaveUserAccess}
+                                    >
+                                        {savingAccess
+                                            ? 'Saving...'
+                                            : 'Save Access'}
+                                    </button>
                                 </div>
+                            ) : (
+                                role !== 'Super Admin' && (
+                                    <div className="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            className="sa-btn-light px-2.5 py-1 text-[11px]"
+                                            onClick={() =>
+                                                setCreatePermissions(
+                                                    moduleEntries.map(
+                                                        ([k]) => k,
+                                                    ),
+                                                )
+                                            }
+                                        >
+                                            All
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="sa-btn-light px-2.5 py-1 text-[11px]"
+                                            onClick={() =>
+                                                setCreatePermissions(
+                                                    roleDefaults[role] ?? [],
+                                                )
+                                            }
+                                        >
+                                            Defaults
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="sa-btn-light px-2.5 py-1 text-[11px]"
+                                            onClick={() =>
+                                                setCreatePermissions([])
+                                            }
+                                        >
+                                            Clear
+                                        </button>
+                                    </div>
+                                )
                             )}
                         </div>
 
+                        {accessTarget && accessError && (
+                            <div className="mb-2 text-xs font-semibold text-[#b42318]">
+                                {accessError}
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             {moduleEntries.map(([permKey, mod]) => {
-                                const checked =
-                                    role === 'Super Admin' ||
-                                    createPermissions.includes(permKey);
+                                const checked = accessTarget
+                                    ? draftPermissions.includes(permKey)
+                                    : role === 'Super Admin' ||
+                                      createPermissions.includes(permKey);
+                                const isDisabled =
+                                    !accessTarget && role === 'Super Admin';
                                 return (
                                     <label
                                         key={permKey}
                                         className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                                             checked
-                                                ? 'border-[#1864c9] bg-[#eff6ff] text-[#111318]'
+                                                ? 'border-[#0b4399] bg-[#eff6ff] text-[#111318]'
                                                 : 'border-[#e4e7ec] bg-[#f8f9fb] text-[#475467]'
                                         }`}
                                     >
@@ -912,9 +984,15 @@ export function ManageUsersModule({
                                             type="checkbox"
                                             className="h-3.5 w-3.5 shrink-0 accent-[#111318]"
                                             checked={checked}
-                                            disabled={role === 'Super Admin'}
+                                            disabled={isDisabled}
                                             onChange={() =>
-                                                toggleCreatePermission(permKey)
+                                                accessTarget
+                                                    ? toggleDraftPermission(
+                                                          permKey,
+                                                      )
+                                                    : toggleCreatePermission(
+                                                          permKey,
+                                                      )
                                             }
                                         />
                                         <span className="truncate">
@@ -940,113 +1018,9 @@ export function ManageUsersModule({
                 </div>
             )}
 
-            {/* MODULE ACCESS EDITOR */}
-            {accessTarget && (
-                <div className="sa-module-box border-[#1864c9]">
-                    <div className="sa-module-box-header">
-                        <h3>
-                            Module Access — {accessTarget.name} (
-                            {accessTarget.role})
-                        </h3>
-                        <div className="flex items-center gap-1.5">
-                            <button
-                                type="button"
-                                className="sa-btn-light px-2.5 py-1 text-xs"
-                                onClick={() =>
-                                    setDraftPermissions(
-                                        moduleEntries.map(([k]) => k),
-                                    )
-                                }
-                            >
-                                All
-                            </button>
-                            <button
-                                type="button"
-                                className="sa-btn-light px-2.5 py-1 text-xs"
-                                onClick={() =>
-                                    setDraftPermissions(
-                                        roleDefaults[accessTarget.role] ?? [],
-                                    )
-                                }
-                            >
-                                Defaults
-                            </button>
-                            <button
-                                type="button"
-                                className="sa-btn-light px-2.5 py-1 text-xs"
-                                onClick={() => setDraftPermissions([])}
-                            >
-                                Clear
-                            </button>
-                            <button
-                                type="button"
-                                className="sa-btn-light px-2.5 py-1 text-xs"
-                                onClick={() => setAccessTarget(null)}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
-
-                    {accessError && (
-                        <div className="text-xs font-semibold text-[#b42318]">
-                            {accessError}
-                        </div>
-                    )}
-
-                    <form
-                        onSubmit={handleSaveUserAccess}
-                        className="flex flex-col gap-3"
-                    >
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                            {moduleEntries.map(([permKey, mod]) => {
-                                const checked =
-                                    draftPermissions.includes(permKey);
-                                return (
-                                    <label
-                                        key={permKey}
-                                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
-                                            checked
-                                                ? 'border-[#1864c9] bg-[#eff6ff] text-[#111318]'
-                                                : 'border-[#e4e7ec] bg-white text-[#475467]'
-                                        }`}
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            className="h-3.5 w-3.5 shrink-0 accent-[#111318]"
-                                            checked={checked}
-                                            onChange={() =>
-                                                toggleDraftPermission(permKey)
-                                            }
-                                        />
-                                        <span className="truncate">
-                                            {mod.label}
-                                        </span>
-                                    </label>
-                                );
-                            })}
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                            <span className="sa-tabular text-xs font-semibold text-[#667085]">
-                                {draftPermissions.length}/{moduleEntries.length}{' '}
-                                selected
-                            </span>
-                            <button
-                                type="submit"
-                                className="sa-btn-dark px-4"
-                                disabled={savingAccess}
-                            >
-                                {savingAccess ? 'Saving...' : 'Save Access'}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            )}
-
             {/* PASSWORD RESET */}
             {resetTarget && (
-                <div className="sa-module-box border-[#1864c9]">
+                <div className="sa-module-box border-[#0b4399]">
                     <div className="sa-module-box-header">
                         <h3>
                             Reset Password — {resetTarget.name} (
@@ -1237,30 +1211,36 @@ export function ManageUsersModule({
                                                     Modules
                                                 </button>
                                             )}
-                                            <button
-                                                type="button"
-                                                className="sa-btn-dark px-2.5 py-1.5 text-xs"
-                                                onClick={() =>
-                                                    handleApproval(
-                                                        u.id,
-                                                        'Approved',
-                                                    )
-                                                }
-                                            >
-                                                Approve
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="sa-btn-light px-2.5 py-1.5 text-xs"
-                                                onClick={() =>
-                                                    handleApproval(
-                                                        u.id,
-                                                        'Not Approved',
-                                                    )
-                                                }
-                                            >
-                                                Not Approve
-                                            </button>
+                                            {u.approval_status !==
+                                                'Approved' && (
+                                                <button
+                                                    type="button"
+                                                    className="sa-btn-dark px-2.5 py-1.5 text-xs"
+                                                    onClick={() =>
+                                                        handleApproval(
+                                                            u.id,
+                                                            'Approved',
+                                                        )
+                                                    }
+                                                >
+                                                    Approve
+                                                </button>
+                                            )}
+                                            {u.approval_status !==
+                                                'Not Approved' && (
+                                                <button
+                                                    type="button"
+                                                    className="sa-btn-light px-2.5 py-1.5 text-xs"
+                                                    onClick={() =>
+                                                        handleApproval(
+                                                            u.id,
+                                                            'Not Approved',
+                                                        )
+                                                    }
+                                                >
+                                                    Not Approve
+                                                </button>
+                                            )}
                                             <button
                                                 type="button"
                                                 className="sa-btn-light px-2.5 py-1.5 text-xs"
@@ -1389,7 +1369,7 @@ export function SystemActivityModule({ logs }: { logs: ActivityLogItem[] }) {
                         className="sa-btn-light"
                         onClick={() => setCalOpen((o) => !o)}
                     >
-                        <Calendar className="h-3.5 w-3.5 text-[#1864c9]" />
+                        <Calendar className="h-3.5 w-3.5 text-[#0b4399]" />
                         <span>{selectedDateStr || 'All Dates'}</span>
                     </button>
 

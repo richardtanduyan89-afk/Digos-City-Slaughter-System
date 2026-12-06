@@ -771,7 +771,7 @@ export function StaffFormsModule({
             {resubmitTarget && !canApprove && (
                 <form
                     onSubmit={handleResubmit}
-                    className="sa-module-box border-[#1864c9]"
+                    className="sa-module-box border-[#0b4399]"
                 >
                     <div className="sa-module-box-header">
                         <h3>
@@ -849,7 +849,7 @@ export function StaffFormsModule({
                                                 href={`/storage/${f.file_path}`}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="mt-0.5 inline-block text-xs font-semibold text-[#1864c9] hover:underline"
+                                                className="mt-0.5 inline-block text-xs font-semibold text-[#0b4399] hover:underline"
                                             >
                                                 View File
                                             </a>
@@ -1009,7 +1009,7 @@ export function ChangePasswordPanel({ onClose }: { onClose: () => void }) {
     };
 
     return (
-        <div className="sa-module-box border-[#1864c9]">
+        <div className="sa-module-box border-[#0b4399]">
             <div className="sa-module-box-header">
                 <h3>Change Password</h3>
                 <div className="flex items-center gap-2">

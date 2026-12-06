@@ -263,9 +263,9 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
         const dataValues = ledgerRows.map((r) => r.totalFee);
         const barColors =
             mode === 'species'
-                ? ['#1864c9', '#111318', '#2577e8', '#475467']
+                ? ['#0b4399', '#111318', '#0d4fb3', '#475467']
                 : ledgerRows.map((_, i) =>
-                      i === ledgerRows.length - 1 ? '#111318' : '#1864c9',
+                      i === ledgerRows.length - 1 ? '#111318' : '#0b4399',
                   );
 
         chartInstanceRef.current = new Chart(canvas, {
@@ -277,7 +277,7 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
                         label: 'Total Fees (AM + PM)',
                         data: dataValues,
                         backgroundColor: barColors,
-                        hoverBackgroundColor: '#2577e8',
+                        hoverBackgroundColor: '#0d4fb3',
                         borderRadius: 6,
                         maxBarThickness: mode === 'species' ? 68 : 26,
                     },
@@ -367,9 +367,9 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
             return <ArrowUpDown className="ml-1 inline h-3 w-3 opacity-45" />;
         }
         return sortDir === 'asc' ? (
-            <ArrowUp className="ml-1 inline h-3 w-3 text-[#1864c9]" />
+            <ArrowUp className="ml-1 inline h-3 w-3 text-[#0b4399]" />
         ) : (
-            <ArrowDown className="ml-1 inline h-3 w-3 text-[#1864c9]" />
+            <ArrowDown className="ml-1 inline h-3 w-3 text-[#0b4399]" />
         );
     };
 
@@ -623,7 +623,7 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
                             Total Fees (AM + PM)
                         </span>
                     </div>
-                    <div className="sa-kpi-number text-[#1864c9]">
+                    <div className="sa-kpi-number text-[#0b4399]">
                         {fmtPeso(totals.totalFee)}
                     </div>
                     <span className="sa-kpi-sub">DA AO No. 13, S. 1993</span>
@@ -690,7 +690,7 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
                                 className="sa-btn-light"
                                 onClick={() => setCalOpen((o) => !o)}
                             >
-                                <Calendar className="h-3.5 w-3.5 text-[#1864c9]" />
+                                <Calendar className="h-3.5 w-3.5 text-[#0b4399]" />
                                 <span>{periodText}</span>
                             </button>
 
@@ -718,7 +718,7 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
                                             </span>
                                             <button
                                                 type="button"
-                                                className="rounded-md border border-[#e4e7ec] bg-[#f2f4f7] px-2 py-0.5 text-xs font-extrabold text-[#1864c9]"
+                                                className="rounded-md border border-[#e4e7ec] bg-[#f2f4f7] px-2 py-0.5 text-xs font-extrabold text-[#0b4399]"
                                                 onClick={() =>
                                                     setShowYearPicker((v) => !v)
                                                 }

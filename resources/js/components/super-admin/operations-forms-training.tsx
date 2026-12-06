@@ -534,7 +534,7 @@ export function RequiredFormsModule({ forms }: { forms: RequiredForm[] }) {
                                             href={`/storage/${form.file_path}`}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="mt-0.5 inline-block text-xs font-semibold text-[#1864c9] hover:underline"
+                                            className="mt-0.5 inline-block text-xs font-semibold text-[#0b4399] hover:underline"
                                         >
                                             View File
                                         </a>
@@ -1050,7 +1050,7 @@ export function TrainingModule({
                                                 {currentClass}
                                             </span>
                                         </div>
-                                        <div className="sa-tabular mt-0.5 text-xs font-semibold text-[#1864c9]">
+                                        <div className="sa-tabular mt-0.5 text-xs font-semibold text-[#0b4399]">
                                             {activeRole} —{' '}
                                             {ROLE_MEANINGS[activeRole]} ·{' '}
                                             {ordinal(

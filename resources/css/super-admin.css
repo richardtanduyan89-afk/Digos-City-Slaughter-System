@@ -1,20 +1,20 @@
 /* ==========================================================================
-   DIGOS CITY SLAUGHTERHOUSE — SUPER ADMIN DASHBOARD DESIGN SYSTEM
-   Obsidian Black (#0b0e14 / #111318) · Sapphire Blue (#1864c9 / #2577e8)
+   DIGOS CITY SLAUGHTERHOUSE — DESIGN SYSTEM (WCAG AAA SAPPHIRE BLUE)
+   Obsidian Black (#0b0e14 / #111318) · WCAG AAA Blue (#0b4399 / #083273)
    Soft Cool Gray (#f2f4f7 / #f8f9fb) · Crisp White (#ffffff) · Inter
    ========================================================================== */
 :root {
     --sa-obsidian: #0b0e14;
     --sa-obsidian-soft: #121722;
-    --sa-sapphire: #1864c9;
-    --sa-sapphire-bright: #2577e8;
-    --sa-sapphire-deep: #0e3d7e;
+    --sa-sapphire: #0b4399;
+    --sa-sapphire-bright: #0d4fb3;
+    --sa-sapphire-deep: #083273;
     --sa-field-gray: #f2f4f7;
     --sa-surface-gray: #f8f9fb;
     --sa-border: #e4e7ec;
     --sa-btn-black: #111318;
     --sa-text-dark: #111318;
-    --sa-text-muted: #667085;
+    --sa-text-muted: #525d70;
 }
 
 .sa-shell {
@@ -54,21 +54,21 @@
 
 /* ==================== LEFT SIDEBAR ==================== */
 .sa-sidebar {
-    background-color: #0b0e14;
+    background-color: #080c14;
     background-image: radial-gradient(
         circle at 65% 70%,
-        rgba(29, 111, 226, 0.62) 0%,
-        rgba(15, 65, 138, 0.32) 45%,
-        rgba(11, 14, 20, 0.96) 80%
+        rgba(11, 67, 153, 0.88) 0%,
+        rgba(8, 50, 115, 0.52) 48%,
+        rgba(8, 12, 20, 0.98) 84%
     );
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 1.15rem;
     padding: 1.6rem 1.25rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     box-shadow:
-        0 18px 40px rgba(11, 14, 20, 0.35),
+        0 18px 40px rgba(8, 12, 20, 0.42),
         inset 0 1px 1px rgba(255, 255, 255, 0.14);
     height: 100%;
     color: #ffffff;
@@ -95,7 +95,7 @@
     margin-top: 0.25rem;
     font-size: 0.75rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.68);
+    color: #c8d6eb;
     line-height: 1.25;
 }
 
@@ -104,8 +104,8 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 1.35rem;
-    margin: 1.3rem 0 auto;
+    gap: 1.05rem;
+    margin: 1.2rem 0 auto;
     padding: 0 2px 0.75rem 0;
     overflow-y: auto;
     min-height: 0;
@@ -123,13 +123,18 @@
     min-height: 0;
 }
 
+.sa-nav-group + .sa-nav-group {
+    padding-top: 1.05rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
 .sa-nav-group-label {
     flex: 0 0 auto;
     font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.5);
+    color: #b8c9e4;
     padding: 0 0.85rem 0.35rem;
     line-height: 1.2;
 }
@@ -138,7 +143,7 @@
     width: 100%;
     background: transparent;
     border: 1px solid transparent;
-    color: rgba(255, 255, 255, 0.82);
+    color: #f1f5fb;
     padding: 0.74rem 0.95rem;
     border-radius: 10px;
     font-size: 0.84rem;
@@ -153,6 +158,11 @@
     min-height: 0;
 }
 
+.sa-nav-item:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
 .sa-nav-icon {
     width: 17px;
     height: 17px;
@@ -160,7 +170,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    opacity: 0.85;
+    opacity: 0.92;
 }
 
 .sa-nav-icon svg {
@@ -171,8 +181,8 @@
 }
 
 .sa-nav-item:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
     color: #ffffff;
 }
 
@@ -182,7 +192,9 @@
     border-color: #ffffff;
     color: #0b0e14;
     font-weight: 700;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    box-shadow:
+        inset 4px 0 0 var(--sa-sapphire),
+        0 6px 18px rgba(4, 14, 34, 0.35);
 }
 
 .sa-nav-item.active .sa-nav-icon,
@@ -245,17 +257,17 @@
 .sa-user-info span {
     font-size: 0.72rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.68);
+    color: #c8d6eb;
     line-height: 1.25;
 }
 
 .sa-logout-btn {
     width: 100%;
     padding: 0.65rem 1rem;
-    background: rgba(241, 245, 249, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(241, 245, 249, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 10px;
-    color: rgba(241, 245, 249, 0.82);
+    color: #ffffff;
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.25;
@@ -641,9 +653,10 @@
 }
 
 .sa-toggle-btn.active {
-    background: #ffffff;
-    color: var(--sa-text-dark);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    background: var(--sa-sapphire);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(11, 67, 153, 0.28);
 }
 
 .sa-btn-promote {
@@ -689,8 +702,8 @@
 
 .sa-filter-pill:hover,
 .sa-filter-pill.active {
-    background: var(--sa-btn-black);
-    border-color: var(--sa-btn-black);
+    background: var(--sa-sapphire);
+    border-color: var(--sa-sapphire);
     color: #ffffff;
 }
 
@@ -725,9 +738,9 @@
 }
 
 .sa-share-chip.nmis {
-    background: #eff6ff;
-    color: #1864c9;
-    border: 1px solid #bfdbfe;
+    background: #ebf2ff;
+    color: #0b4399;
+    border: 1px solid #93b4eb;
 }
 
 /* ==================== TABLES ==================== */
@@ -810,8 +823,8 @@
 }
 
 .sa-tag.blue {
-    background: #eff8ff;
-    color: #175cd3;
+    background: #ebf2ff;
+    color: #0b4399;
 }
 
 .sa-tag.orange {
@@ -911,9 +924,10 @@
 }
 
 .sa-person-item.active {
-    background: #111318;
-    border-color: #111318;
+    background: var(--sa-sapphire);
+    border-color: var(--sa-sapphire-deep);
     color: #ffffff;
+    box-shadow: 0 4px 12px rgba(11, 67, 153, 0.24);
 }
 
 /* ==================== S-BERT HIGHLIGHTS ==================== */
@@ -930,7 +944,7 @@ mark.sa-sbert-mark {
 }
 
 .sa-table tbody tr.sa-sbert-matched td:first-child {
-    box-shadow: inset 4px 0 0 #1864c9;
+    box-shadow: inset 4px 0 0 #0b4399;
 }
 
 /* ==================== RESPONSIVE ==================== */
