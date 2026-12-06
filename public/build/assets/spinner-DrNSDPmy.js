@@ -1,1 +1,0 @@
-import{j as s,e}from"./app-Z4Aczb6x.js";import{L as i}from"./loader-circle-Bbsx8LMa.js";function t({className:a,...r}){return s.jsx(i,{role:"status","aria-label":"Loading",className:e("size-4 animate-spin",a),...r})}export{t as S};

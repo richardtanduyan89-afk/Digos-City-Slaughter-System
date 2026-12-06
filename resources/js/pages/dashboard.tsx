@@ -107,6 +107,7 @@ function getInitials(formattedName: string): string {
 
 export default function Dashboard(props: SuperAdminPageProps) {
     const [activeTab, setActiveTab] = useState<NavTabId>('dashboard');
+    const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const page = usePage<{ auth?: { user?: AuthUser } }>();
     const currentUser = page.props.auth?.user;
     const rawName = currentUser?.name || 'Dr. R. Morales';
@@ -222,15 +223,52 @@ export default function Dashboard(props: SuperAdminPageProps) {
 
             <div className="sa-shell">
                 <div className="sa-layout">
-                    {/* OBSIDIAN BLACK + SAPPHIRE BLUE RADIAL GLOW SIDEBAR */}
-                    <aside className="sa-sidebar">
-                        <div className="sa-sidebar-brand">
-                            <h2>
-                                Digos City
-                                <br />
-                                Slaughterhouse
-                            </h2>
+                    <header className="sa-mobile-header">
+                        <div className="sa-mobile-brand">
+                            <strong>Digos City Slaughterhouse</strong>
                             <span>Super Admin Portal</span>
+                        </div>
+                        <button
+                            type="button"
+                            className="sa-mobile-menu-btn"
+                            aria-label="Open navigation menu"
+                            onClick={() => setMobileNavOpen(true)}
+                        >
+                            <svg viewBox="0 0 448 512" aria-hidden="true">
+                                <path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z" />
+                            </svg>
+                        </button>
+                    </header>
+
+                    {mobileNavOpen && (
+                        <div
+                            className="sa-mobile-backdrop"
+                            aria-hidden="true"
+                            onClick={() => setMobileNavOpen(false)}
+                        />
+                    )}
+
+                    {/* OBSIDIAN BLACK + SAPPHIRE BLUE RADIAL GLOW SIDEBAR */}
+                    <aside
+                        className={`sa-sidebar${mobileNavOpen ? ' open' : ''}`}
+                    >
+                        <div className="sa-sidebar-brand">
+                            <div>
+                                <h2>
+                                    Digos City
+                                    <br />
+                                    Slaughterhouse
+                                </h2>
+                                <span>Super Admin Portal</span>
+                            </div>
+                            <button
+                                type="button"
+                                className="sa-mobile-close-btn"
+                                aria-label="Close navigation menu"
+                                onClick={() => setMobileNavOpen(false)}
+                            >
+                                ✕
+                            </button>
                         </div>
 
                         <nav
@@ -249,9 +287,10 @@ export default function Dashboard(props: SuperAdminPageProps) {
                                                 key={item.id}
                                                 type="button"
                                                 className={`sa-nav-item${activeTab === item.id ? ' active' : ''}${item.nowrap ? ' whitespace-nowrap' : ''}`}
-                                                onClick={() =>
-                                                    setActiveTab(item.id)
-                                                }
+                                                onClick={() => {
+                                                    setActiveTab(item.id);
+                                                    setMobileNavOpen(false);
+                                                }}
                                             >
                                                 <span className="sa-nav-icon">
                                                     <Icon />

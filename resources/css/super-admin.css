@@ -947,6 +947,19 @@ mark.sa-sbert-mark {
     box-shadow: inset 4px 0 0 #0b4399;
 }
 
+/* ==================== MOBILE TOPBAR & DRAWER ==================== */
+.sa-mobile-header {
+    display: none;
+}
+
+.sa-mobile-backdrop {
+    display: none;
+}
+
+.sa-mobile-close-btn {
+    display: none;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1100px) {
     .sa-kpi-strip {
@@ -961,10 +974,205 @@ mark.sa-sbert-mark {
 @media (max-width: 900px) {
     .sa-shell {
         height: auto;
+        min-height: 100dvh;
+        width: 100%;
+        padding: 0;
+        overflow-x: hidden;
         overflow-y: auto;
     }
+
     .sa-layout {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
         height: auto;
+        min-height: 100dvh;
+        padding: 0;
+        gap: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: #ffffff;
+    }
+
+    .sa-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        position: sticky;
+        top: 0;
+        z-index: 120;
+        padding: 0.75rem 1rem;
+        background-color: #080c14;
+        background-image: linear-gradient(90deg, #080c14 0%, #0b4399 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(8, 12, 20, 0.22);
+    }
+
+    .sa-mobile-brand {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .sa-mobile-brand strong {
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sa-mobile-brand span {
+        font-size: 0.7rem;
+        color: #c8d6eb;
+        line-height: 1.2;
+    }
+
+    .sa-mobile-menu-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sa-mobile-menu-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+    }
+
+    .sa-mobile-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 12, 20, 0.56);
+        backdrop-filter: blur(2px);
+        z-index: 190;
+    }
+
+    .sa-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(285px, 84vw);
+        height: 100dvh;
+        z-index: 200;
+        border-radius: 0 1.15rem 1.15rem 0;
+        border-left: none;
+        transform: translateX(-105%);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        padding: 1.25rem 1.1rem;
+    }
+
+    .sa-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sa-sidebar-brand {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .sa-mobile-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sa-main {
+        height: auto;
+        overflow: visible;
+        border-radius: 0;
+        padding: 1rem 0.9rem 1.75rem;
+    }
+
+    .sa-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sa-cal-popover {
+        width: min(304px, calc(100vw - 1.8rem));
+    }
+}
+
+@media (max-width: 640px) {
+    .sa-tab-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    .sa-tab-header h2 {
+        font-size: 1.15rem;
+    }
+
+    .sa-controls-row {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .sa-toggle-group {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .sa-module-box {
+        padding: 0.9rem;
+    }
+
+    .sa-module-box-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .sa-table th,
+    .sa-table td {
+        padding: 0.62rem 0.7rem;
+        font-size: 0.78rem;
+    }
+
+    .sa-kpi-card {
+        padding: 0.9rem 1rem;
+    }
+
+    .sa-kpi-number {
+        font-size: 1.35rem;
+    }
+
+    .sa-chart-wrap {
+        height: 240px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sa-kpi-strip {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
     }
 }
