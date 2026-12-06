@@ -1,8 +1,8 @@
 {
     "version": 2,
     "framework": null,
-    "buildCommand": "npm run build",
-    "outputDirectory": "public",
+    "buildCommand": "npm run build && node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true}); fs.mkdirSync('dist/build',{recursive:true}); fs.cpSync('public/build','dist/build',{recursive:true}); for (const f of ['favicon.ico','favicon.svg','apple-touch-icon.png','robots.txt']) { if (fs.existsSync('public/'+f)) fs.copyFileSync('public/'+f,'dist/'+f); }\"",
+    "outputDirectory": "dist",
     "functions": {
         "api/index.php": {
             "runtime": "vercel-php@0.7.4"
