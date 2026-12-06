@@ -8,18 +8,18 @@
             "runtime": "vercel-php@0.7.4"
         }
     },
-    "routes": [
+    "rewrites": [
         {
-            "src": "/build/(.*)",
-            "dest": "/build/$1"
+            "source": "/build/(.*)",
+            "destination": "/build/$1"
         },
         {
-            "src": "/(favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|robots\\.txt)",
-            "dest": "/$1"
+            "source": "/(favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|robots\\.txt)",
+            "destination": "/$1"
         },
         {
-            "src": "/(.*)",
-            "dest": "/api/index.php"
+            "source": "/(.*)",
+            "destination": "/api/index.php"
         }
     ],
     "env": {
