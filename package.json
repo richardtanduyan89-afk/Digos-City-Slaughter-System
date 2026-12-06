@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "vercel-build": "vite build && node scripts/prepare-vercel-dist.mjs",
         "build:ssr": "vite build && vite build --ssr",
         "dev": "vite",
         "types:check": "tsc --noEmit"
