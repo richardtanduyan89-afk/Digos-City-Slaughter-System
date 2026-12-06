@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -26,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
+            URL::forceScheme('https');
+        }
 
         Gate::before(function (User $user, string $ability): ?bool {
             return ($user->hasRole('Super Admin') || $user->role === 'Super Admin') ? true : null;
