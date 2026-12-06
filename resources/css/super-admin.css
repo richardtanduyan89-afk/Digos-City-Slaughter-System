@@ -1176,3 +1176,47 @@ mark.sa-sbert-mark {
         gap: 0.75rem;
     }
 }
+
+/* ==================== GLOBAL LOADING OVERLAY ==================== */
+@keyframes sa-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.sa-global-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 12, 20, 0.24);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.sa-global-loader-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.35rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--sa-border);
+    box-shadow: 0 18px 40px rgba(8, 12, 20, 0.22);
+    color: var(--sa-obsidian);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.sa-global-spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 3px solid #dbe7fa;
+    border-top-color: var(--sa-sapphire);
+    animation: sa-spin 0.72s linear infinite;
+    flex-shrink: 0;
+}
