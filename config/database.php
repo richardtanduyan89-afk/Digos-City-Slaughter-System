@@ -60,7 +60,15 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
+                    ! in_array(env('DB_HOST', '127.0.0.1'), ['127.0.0.1', 'localhost'], true)
+                        ? collect([
+                            '/etc/pki/tls/certs/ca-bundle.crt',
+                            '/etc/ssl/certs/ca-certificates.crt',
+                            '/etc/ssl/cert.pem',
+                        ])->first(fn (string $p): bool => file_exists($p))
+                        : null
+                ),
             ]) : [],
         ],
 
@@ -80,7 +88,15 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
+                    ! in_array(env('DB_HOST', '127.0.0.1'), ['127.0.0.1', 'localhost'], true)
+                        ? collect([
+                            '/etc/pki/tls/certs/ca-bundle.crt',
+                            '/etc/ssl/certs/ca-certificates.crt',
+                            '/etc/ssl/cert.pem',
+                        ])->first(fn (string $p): bool => file_exists($p))
+                        : null
+                ),
             ]) : [],
         ],
 
