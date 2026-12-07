@@ -6,7 +6,10 @@
     "outputDirectory": "dist",
     "functions": {
         "api/index.php": {
-            "runtime": "vercel-php@0.8.0"
+            "runtime": "vercel-php@0.8.0",
+            "memory": 1024,
+            "maxDuration": 10,
+            "excludeFiles": "{public/assets/**,public/build/assets/**,resources/js/**,resources/css/**,node_modules/**,tests/**,scripts/**}"
         }
     },
     "rewrites": [
