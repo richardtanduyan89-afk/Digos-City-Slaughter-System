@@ -26,16 +26,16 @@ class SuperAdminController extends Controller
     public function index(Request $request): Response|RedirectResponse
     {
         $actor = $request->user();
-        if ($actor && ! $actor->hasRole('Super Admin') && $actor->role !== 'Super Admin') {
-            if ($actor->hasRole('Admin') || $actor->role === 'Admin') {
+        if ($actor && $actor->role !== 'Super Admin' && ! $actor->hasRole('Super Admin')) {
+            if ($actor->role === 'Admin' || $actor->hasRole('Admin')) {
                 return redirect()->route('admin.index');
             }
 
-            if ($actor->hasRole('Employee') || $actor->role === 'Employee') {
+            if ($actor->role === 'Employee' || $actor->hasRole('Employee')) {
                 return redirect()->route('employee.index');
             }
 
-            if ($actor->hasRole('Trainee') || $actor->role === 'Trainee') {
+            if ($actor->role === 'Trainee' || $actor->hasRole('Trainee')) {
                 return redirect()->route('trainee.index');
             }
 
@@ -78,15 +78,29 @@ class SuperAdminController extends Controller
             $roleDefaults[$roleName] = SlaughterhouseAccess::defaultPermissionsForRole($roleName);
         }
 
+        $trainingEvaluations = TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get();
+        $traineeSheets = TraineeSheet::orderBy('trainee_name')->get();
+        $traineeOptions = collect($users)
+            ->where('role', 'Trainee')
+            ->pluck('name')
+            ->merge($trainingEvaluations->pluck('trainee_name'))
+            ->merge($traineeSheets->pluck('trainee_name'))
+            ->map(fn ($n) => trim((string) $n))
+            ->filter()
+            ->unique()
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+
         return Inertia::render('dashboard', [
             'stdrRecords' => StdrRecord::orderBy('species')->orderBy('day')->get(),
             'speciesPrices' => SpeciesPrice::orderBy('id')->get(),
             'slaughterBatches' => SlaughterBatch::orderByDesc('id')->get(),
             'meatInspections' => MeatInspection::orderByDesc('id')->get(),
             'requiredForms' => RequiredForm::orderBy('id')->get(),
-            'trainingEvaluations' => TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get(),
-            'traineeSheets' => TraineeSheet::orderBy('trainee_name')->get(),
-            'traineeOptions' => TraineeSheetController::traineeOptions(),
+            'trainingEvaluations' => $trainingEvaluations,
+            'traineeSheets' => $traineeSheets,
+            'traineeOptions' => $traineeOptions,
             'documents' => Document::orderByDesc('id')->get(),
             'users' => $users,
             'activityLogs' => ActivityLog::orderByDesc('id')->limit(100)->get(),

@@ -27,15 +27,19 @@ class AdminPortalController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->hasRole('Super Admin') || $user->role === 'Super Admin') {
+        if ($user->role === 'Super Admin') {
             return redirect()->route('dashboard');
         }
 
-        if ($user->hasRole('Employee') || $user->role === 'Employee') {
+        if ($user->role === 'Employee') {
             return redirect()->route('employee.index');
         }
 
-        if (! $user->hasRole('Admin') && $user->role !== 'Admin') {
+        if ($user->role === 'Trainee') {
+            return redirect()->route('trainee.index');
+        }
+
+        if ($user->role !== 'Admin' && ! $user->hasRole('Admin')) {
             return redirect()->route('portal.index');
         }
 
@@ -51,6 +55,34 @@ class AdminPortalController extends Controller
         $allForms = RequiredForm::orderByDesc('id')->get();
         $allInspections = MeatInspection::orderByDesc('id')->get();
         $recentBatches = SlaughterBatch::orderByDesc('id')->limit(6)->get();
+        $trainingEvaluations = $has('training.access')
+            ? TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get()
+            : collect();
+        $traineeSheets = TraineeSheet::orderBy('trainee_name')->get();
+        $portalUsers = ($has('employees.access') || $has('dashboard.access'))
+            ? User::orderBy('id')->get([
+                'id',
+                'name',
+                'email',
+                'role',
+                'department',
+                'approval_status',
+                'station',
+                'work_schedule',
+                'duty_status',
+            ])
+            : collect();
+        $traineeOptions = $portalUsers
+            ->where('role', 'Trainee')
+            ->pluck('name')
+            ->merge($trainingEvaluations->pluck('trainee_name'))
+            ->merge($traineeSheets->pluck('trainee_name'))
+            ->map(fn ($n) => trim((string) $n))
+            ->filter()
+            ->unique()
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
 
         return Inertia::render('admin-portal', [
             'grantedPermissions' => $permissions,
@@ -85,27 +117,13 @@ class AdminPortalController extends Controller
             'requiredForms' => ($has('forms.access') || $has('forms.approve'))
                 ? $allForms
                 : [],
-            'trainingEvaluations' => $has('training.access')
-                ? TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get()
-                : [],
-            'traineeSheets' => TraineeSheet::orderBy('trainee_name')->get(),
-            'traineeOptions' => TraineeSheetController::traineeOptions(),
+            'trainingEvaluations' => $trainingEvaluations,
+            'traineeSheets' => $traineeSheets,
+            'traineeOptions' => $traineeOptions,
             'documents' => $has('sbert.access')
                 ? Document::orderByDesc('id')->get()
                 : [],
-            'users' => ($has('employees.access') || $has('dashboard.access'))
-                ? User::orderBy('id')->get([
-                    'id',
-                    'name',
-                    'email',
-                    'role',
-                    'department',
-                    'approval_status',
-                    'station',
-                    'work_schedule',
-                    'duty_status',
-                ])
-                : [],
+            'users' => $portalUsers,
             'activityLogs' => $has('activity.access')
                 ? ActivityLog::orderByDesc('id')->limit(100)->get()
                 : [],

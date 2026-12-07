@@ -27,15 +27,15 @@ class TraineePortalController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->hasRole('Super Admin') || $user->role === 'Super Admin') {
+        if ($user->role === 'Super Admin') {
             return redirect()->route('dashboard');
         }
 
-        if ($user->hasRole('Admin') || $user->role === 'Admin') {
+        if ($user->role === 'Admin') {
             return redirect()->route('admin.index');
         }
 
-        if ($user->hasRole('Employee') || $user->role === 'Employee') {
+        if ($user->role === 'Employee') {
             return redirect()->route('employee.index');
         }
 

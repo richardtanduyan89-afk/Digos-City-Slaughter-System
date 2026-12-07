@@ -26,11 +26,19 @@ class EmployeePortalController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->hasRole('Super Admin') || $user->role === 'Super Admin') {
+        if ($user->role === 'Super Admin') {
             return redirect()->route('dashboard');
         }
 
-        if (! $user->hasRole('Employee') && $user->role !== 'Employee') {
+        if ($user->role === 'Admin') {
+            return redirect()->route('admin.index');
+        }
+
+        if ($user->role === 'Trainee') {
+            return redirect()->route('trainee.index');
+        }
+
+        if ($user->role !== 'Employee' && ! $user->hasRole('Employee')) {
             return redirect()->route('portal.index');
         }
 

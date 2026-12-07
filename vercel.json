@@ -40,6 +40,7 @@
         "APP_SERVICES_CACHE": "/tmp/services.php",
         "VIEW_COMPILED_PATH": "/tmp",
         "CACHE_STORE": "array",
+        "DB_PERSISTENT": "true",
         "LOG_CHANNEL": "stderr",
         "SESSION_DRIVER": "cookie"
     }
