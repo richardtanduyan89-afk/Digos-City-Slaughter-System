@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { TraineeSheetEditor } from '@/components/portal/trainee-sheet-module';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import type {
     MeatInspection,
     RequiredForm,
@@ -322,7 +323,14 @@ export function SlaughterhouseModule({
                         className="sa-btn-dark h-[40px]"
                         disabled={savingPrices}
                     >
-                        {savingPrices ? 'Saving...' : 'Save Prices'}
+                        {savingPrices ? (
+                            <>
+                                <ButtonSpinner />
+                                <span>Saving...</span>
+                            </>
+                        ) : (
+                            'Save Prices'
+                        )}
                     </button>
                 </form>
             </div>
@@ -1136,9 +1144,14 @@ export function TrainingModule({
                                                 onClick={handlePromote}
                                             >
                                                 <span>
-                                                    {promoting
-                                                        ? 'Promoting...'
-                                                        : `Promote to ${nextClass}`}
+                                                    {promoting ? (
+                                                        <>
+                                                            <ButtonSpinner />
+                                                            <span>Promoting...</span>
+                                                        </>
+                                                    ) : (
+                                                        `Promote to ${nextClass}`
+                                                    )}
                                                 </span>
                                                 <ArrowRight className="h-3.5 w-3.5" />
                                             </button>
@@ -1478,9 +1491,14 @@ export function TrainingModule({
                                         className="sa-btn-dark px-5 py-2.5"
                                         disabled={saving || promoting}
                                     >
-                                        {saving
-                                            ? 'Saving...'
-                                            : 'Save Evaluation'}
+                                        {saving ? (
+                                            <>
+                                                <ButtonSpinner />
+                                                <span>Saving...</span>
+                                            </>
+                                        ) : (
+                                            'Save Evaluation'
+                                        )}
                                     </button>
                                 </div>
                             </form>

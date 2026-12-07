@@ -91,7 +91,7 @@ class SuperAdminController extends Controller
             'traineeOptions' => TraineeSheetController::traineeOptions(),
             'documents' => Document::orderByDesc('id')->get(),
             'users' => $users,
-            'activityLogs' => ActivityLog::orderByDesc('id')->get(),
+            'activityLogs' => ActivityLog::orderByDesc('id')->limit(100)->get(),
             'availableModules' => SlaughterhouseAccess::modules(),
             'roleDefaults' => $roleDefaults,
         ]);

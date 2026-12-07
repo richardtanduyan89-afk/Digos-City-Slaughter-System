@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import type {
     TraineeSheet,
     TraineeTimeDates,
@@ -224,7 +225,14 @@ export function TraineeSheetEditor({
                             className="sa-btn-dark h-[40px]"
                             disabled={saving}
                         >
-                            {saving ? 'Saving...' : 'Save Sheet'}
+                            {saving ? (
+                                <>
+                                    <ButtonSpinner />
+                                    <span>Saving...</span>
+                                </>
+                            ) : (
+                                'Save Sheet'
+                            )}
                         </button>
                     </div>
                 </div>
@@ -268,7 +276,14 @@ export function TraineeSheetEditor({
                             className="sa-btn-dark h-[38px]"
                             disabled={saving}
                         >
-                            {saving ? 'Saving...' : 'Save Sheet'}
+                            {saving ? (
+                                <>
+                                    <ButtonSpinner />
+                                    <span>Saving...</span>
+                                </>
+                            ) : (
+                                'Save Sheet'
+                            )}
                         </button>
                     </div>
                 </div>

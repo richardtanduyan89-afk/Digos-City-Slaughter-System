@@ -27,6 +27,26 @@ export default defineConfig({
               ]
             : []),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules/chart.js')) {
+                        return 'vendor-chartjs';
+                    }
+                    if (id.includes('node_modules/lucide-react')) {
+                        return 'vendor-icons';
+                    }
+                    if (id.includes('node_modules/@radix-ui')) {
+                        return 'vendor-radix';
+                    }
+                    if (id.includes('node_modules/@inertiajs')) {
+                        return 'vendor-inertia';
+                    }
+                },
+            },
+        },
+    },
     server: {
         watch: {
             ignored: [

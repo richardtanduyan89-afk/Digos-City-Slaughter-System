@@ -108,7 +108,7 @@ class AdminPortalController extends Controller
                 ])
                 : [],
             'activityLogs' => $has('activity.access')
-                ? ActivityLog::orderByDesc('id')->get()
+                ? ActivityLog::orderByDesc('id')->limit(100)->get()
                 : [],
         ]);
     }

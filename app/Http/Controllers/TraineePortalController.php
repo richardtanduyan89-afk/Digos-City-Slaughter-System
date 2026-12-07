@@ -115,7 +115,7 @@ class TraineePortalController extends Controller
                 ])
                 : [],
             'activityLogs' => $has('activity.access')
-                ? ActivityLog::where('user_email', $user->email)->orderByDesc('id')->get()
+                ? ActivityLog::where('user_email', $user->email)->orderByDesc('id')->limit(100)->get()
                 : [],
         ]);
     }

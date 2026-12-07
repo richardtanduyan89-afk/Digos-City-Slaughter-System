@@ -1,5 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import {
     EmployeesModule,
     ManageUsersModule,
@@ -108,6 +109,7 @@ function getInitials(formattedName: string): string {
 export default function Dashboard(props: SuperAdminPageProps) {
     const [activeTab, setActiveTab] = useState<NavTabId>('dashboard');
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
     const page = usePage<{ auth?: { user?: AuthUser } }>();
     const currentUser = page.props.auth?.user;
     const rawName = currentUser?.name || 'Dr. R. Morales';
@@ -115,7 +117,9 @@ export default function Dashboard(props: SuperAdminPageProps) {
     const displayRole = currentUser?.role || 'Super Admin';
 
     const handleLogout = () => {
-        router.post('/logout');
+        if (loggingOut) return;
+        setLoggingOut(true);
+        router.post('/logout', {}, { onFinish: () => setLoggingOut(false) });
     };
 
     const navGroups: Array<{
@@ -317,10 +321,17 @@ export default function Dashboard(props: SuperAdminPageProps) {
                             <button
                                 type="button"
                                 className="sa-logout-btn"
+                                disabled={loggingOut}
                                 onClick={handleLogout}
                             >
-                                <FaRightFromBracket />
-                                <span>Log Out</span>
+                                {loggingOut ? (
+                                    <ButtonSpinner />
+                                ) : (
+                                    <FaRightFromBracket />
+                                )}
+                                <span>
+                                    {loggingOut ? 'Logging out...' : 'Log Out'}
+                                </span>
                             </button>
                         </div>
                     </aside>

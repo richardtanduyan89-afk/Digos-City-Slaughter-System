@@ -1,5 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import {
     EmployeesModule,
     SbertDocumentsModule,
@@ -983,6 +984,7 @@ export default function UserPortal(props: UserPortalPageProps) {
         () => permittedItems[0]?.id ?? null,
     );
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
 
     useEffect(() => {
         if (
@@ -996,7 +998,9 @@ export default function UserPortal(props: UserPortalPageProps) {
     }, [permittedItems, activeTab]);
 
     const handleLogout = () => {
-        router.post('/logout');
+        if (loggingOut) return;
+        setLoggingOut(true);
+        router.post('/logout', {}, { onFinish: () => setLoggingOut(false) });
     };
 
     const handleSafeNavigate = (tab: NavTabId) => {
@@ -1109,10 +1113,17 @@ export default function UserPortal(props: UserPortalPageProps) {
                             <button
                                 type="button"
                                 className="sa-logout-btn"
+                                disabled={loggingOut}
                                 onClick={handleLogout}
                             >
-                                <FaRightFromBracket />
-                                <span>Log Out</span>
+                                {loggingOut ? (
+                                    <ButtonSpinner />
+                                ) : (
+                                    <FaRightFromBracket />
+                                )}
+                                <span>
+                                    {loggingOut ? 'Logging out...' : 'Log Out'}
+                                </span>
                             </button>
                         </div>
                     </aside>

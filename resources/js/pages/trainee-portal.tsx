@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import {
     ChangePasswordPanel,
     StaffFormsModule,
@@ -151,6 +152,7 @@ export default function TraineePortal(props: TraineePortalPageProps) {
         useState<TraineeTabId>('trainee-dashboard');
     const [showChangePw, setShowChangePw] = useState(false);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
 
     const grantedSet = useMemo(
         () => new Set(props.grantedPermissions),
@@ -323,7 +325,9 @@ export default function TraineePortal(props: TraineePortalPageProps) {
     }, [grantedSet]);
 
     const handleLogout = () => {
-        router.post('/logout');
+        if (loggingOut) return;
+        setLoggingOut(true);
+        router.post('/logout', {}, { onFinish: () => setLoggingOut(false) });
     };
 
     const handleStdrNavigate = (tab: NavTabId) => {
@@ -451,10 +455,17 @@ export default function TraineePortal(props: TraineePortalPageProps) {
                             <button
                                 type="button"
                                 className="sa-logout-btn"
+                                disabled={loggingOut}
                                 onClick={handleLogout}
                             >
-                                <FaRightFromBracket />
-                                <span>Log Out</span>
+                                {loggingOut ? (
+                                    <ButtonSpinner />
+                                ) : (
+                                    <FaRightFromBracket />
+                                )}
+                                <span>
+                                    {loggingOut ? 'Logging out...' : 'Log Out'}
+                                </span>
                             </button>
                         </div>
                     </aside>

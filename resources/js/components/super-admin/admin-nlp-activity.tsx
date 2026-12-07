@@ -7,6 +7,7 @@ import {
     EyeOff,
 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import type {
     ActivityLogItem,
     DocumentItem,
@@ -538,7 +539,14 @@ export function SbertDocumentsModule({
                             className="sa-btn-dark px-5"
                             disabled={uploading}
                         >
-                            {uploading ? 'Uploading...' : 'Upload Document'}
+                            {uploading ? (
+                                <>
+                                    <ButtonSpinner />
+                                    <span>Uploading...</span>
+                                </>
+                            ) : (
+                                'Upload Document'
+                            )}
                         </button>
                     </div>
                 </form>
@@ -848,7 +856,14 @@ export function ManageUsersModule({
                             className="sa-btn-dark h-[40px]"
                             disabled={creating}
                         >
-                            {creating ? 'Creating...' : 'Create Account'}
+                            {creating ? (
+                                <>
+                                    <ButtonSpinner />
+                                    <span>Creating...</span>
+                                </>
+                            ) : (
+                                'Create Account'
+                            )}
                         </button>
                     </div>
 
@@ -911,9 +926,14 @@ export function ManageUsersModule({
                                         disabled={savingAccess}
                                         onClick={handleSaveUserAccess}
                                     >
-                                        {savingAccess
-                                            ? 'Saving...'
-                                            : 'Save Access'}
+                                        {savingAccess ? (
+                                            <>
+                                                <ButtonSpinner />
+                                                <span>Saving...</span>
+                                            </>
+                                        ) : (
+                                            'Save Access'
+                                        )}
                                     </button>
                                 </div>
                             ) : (
@@ -1106,7 +1126,14 @@ export function ManageUsersModule({
                             className="sa-btn-dark h-[40px]"
                             disabled={resetting}
                         >
-                            {resetting ? 'Saving...' : 'Save Password'}
+                            {resetting ? (
+                                <>
+                                    <ButtonSpinner />
+                                    <span>Saving...</span>
+                                </>
+                            ) : (
+                                'Save Password'
+                            )}
                         </button>
                     </form>
                 </div>

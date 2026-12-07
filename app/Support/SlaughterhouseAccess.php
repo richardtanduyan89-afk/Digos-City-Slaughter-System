@@ -114,11 +114,24 @@ class SlaughterhouseAccess
         };
     }
 
+    private static bool $seededThisRequest = false;
+
     /**
      * Ensure all Spatie roles & permissions exist in the database.
      */
     public static function ensureSeeded(): void
     {
+        if (self::$seededThisRequest) {
+            return;
+        }
+
+        $expectedPermissions = count(self::permissionNames()) + 1;
+        if (Permission::count() >= $expectedPermissions && Role::count() >= count(self::ROLES)) {
+            self::$seededThisRequest = true;
+
+            return;
+        }
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         foreach (self::permissionNames() as $permName) {
@@ -133,6 +146,8 @@ class SlaughterhouseAccess
                 $role->syncPermissions(array_merge(self::permissionNames(), ['users.manage']));
             }
         }
+
+        self::$seededThisRequest = true;
     }
 
     /**

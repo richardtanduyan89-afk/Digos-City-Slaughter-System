@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { ButtonSpinner } from '@/components/ui/button-spinner';
 import type {
     MeatInspection,
     RequiredForm,
@@ -186,7 +187,14 @@ export function StaffInspectionsModule({
                                 className="sa-btn-dark shrink-0"
                                 disabled={saving}
                             >
-                                {saving ? 'Saving...' : 'Save'}
+                                {saving ? (
+                                    <>
+                                        <ButtonSpinner />
+                                        <span>Saving...</span>
+                                    </>
+                                ) : (
+                                    'Save'
+                                )}
                             </button>
                         </div>
                     </div>
@@ -420,7 +428,14 @@ export function StaffSlaughterModule({
                         className="sa-btn-dark h-[40px]"
                         disabled={saving}
                     >
-                        {saving ? 'Saving...' : 'Save Batch'}
+                        {saving ? (
+                            <>
+                                <ButtonSpinner />
+                                <span>Saving...</span>
+                            </>
+                        ) : (
+                            'Save Batch'
+                        )}
                     </button>
                 </form>
             </div>
@@ -709,7 +724,14 @@ export function StaffFormsModule({
                             className="sa-btn-dark h-[40px] w-full"
                             disabled={saving}
                         >
-                            {saving ? 'Saving...' : 'Submit'}
+                            {saving ? (
+                                <>
+                                    <ButtonSpinner />
+                                    <span>Saving...</span>
+                                </>
+                            ) : (
+                                'Submit'
+                            )}
                         </button>
                     </div>
                 </form>
@@ -1077,7 +1099,14 @@ export function ChangePasswordPanel({ onClose }: { onClose: () => void }) {
                     className="sa-btn-dark h-[40px]"
                     disabled={saving}
                 >
-                    {saving ? 'Updating...' : 'Update Password'}
+                    {saving ? (
+                        <>
+                            <ButtonSpinner />
+                            <span>Updating...</span>
+                        </>
+                    ) : (
+                        'Update Password'
+                    )}
                 </button>
             </form>
         </div>
