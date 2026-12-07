@@ -39,9 +39,8 @@ class TraineePortalController extends Controller
             return redirect()->route('employee.index');
         }
 
-        SlaughterhouseAccess::ensureSeeded();
-
-        $permissions = $user->getAllPermissions()->pluck('name')->values()->all();
+        $user->loadMissing('permissions');
+        $permissions = $user->permissions->pluck('name')->values()->all();
         $has = fn (string $perm): bool => in_array($perm, $permissions, true);
 
         $myActivityLogs = ActivityLog::where('user_email', $user->email)

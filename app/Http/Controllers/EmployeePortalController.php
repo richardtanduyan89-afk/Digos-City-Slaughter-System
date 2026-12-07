@@ -34,9 +34,8 @@ class EmployeePortalController extends Controller
             return redirect()->route('portal.index');
         }
 
-        SlaughterhouseAccess::ensureSeeded();
-
-        $permissions = $user->getAllPermissions()->pluck('name')->values()->all();
+        $user->loadMissing('permissions');
+        $permissions = $user->permissions->pluck('name')->values()->all();
         $has = fn (string $perm): bool => in_array($perm, $permissions, true);
 
         $myActivityLogs = ActivityLog::where('user_email', $user->email)
@@ -99,7 +98,7 @@ class EmployeePortalController extends Controller
                 ])
                 : [],
             'activityLogs' => $has('activity.access')
-                ? ActivityLog::orderByDesc('id')->get()
+                ? ActivityLog::orderByDesc('id')->limit(100)->get()
                 : [],
         ]);
     }

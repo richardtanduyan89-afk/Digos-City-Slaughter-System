@@ -42,8 +42,6 @@ class SuperAdminController extends Controller
             return redirect()->route('portal.index');
         }
 
-        SlaughterhouseAccess::ensureSeeded();
-
         $users = User::with(['roles', 'permissions'])
             ->orderBy('id')
             ->get([
@@ -68,10 +66,10 @@ class SuperAdminController extends Controller
                     'station' => $u->station,
                     'work_schedule' => $u->work_schedule,
                     'duty_status' => $u->duty_status,
-                    'spatie_roles' => $u->getRoleNames()->values()->all(),
+                    'spatie_roles' => $u->roles->pluck('name')->values()->all(),
                     'permissions' => $u->role === 'Super Admin'
                         ? SlaughterhouseAccess::permissionNames()
-                        : $u->getAllPermissions()->pluck('name')->values()->all(),
+                        : $u->permissions->pluck('name')->values()->all(),
                 ];
             });
 
