@@ -3,6 +3,7 @@ import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { ButtonSpinner } from '@/components/ui/button-spinner';
 import { TabLoadingPanel } from '@/components/ui/tab-loading-panel';
 import { useLazyTab } from '@/hooks/use-lazy-tab';
+import { DigosWeatherBadge } from '@/components/portal/digos-weather-badge';
 import {
     ChangePasswordPanel,
     StaffFormsModule,
@@ -547,15 +548,18 @@ export default function AdminPortal(props: AdminPortalPageProps) {
                             <div className="flex min-h-0 flex-1 flex-col gap-4">
                                 <div className="sa-tab-header">
                                     <h2>Meat Inspector Dashboard</h2>
-                                    <button
-                                        type="button"
-                                        className="sa-btn-light px-3 py-1.5 text-xs"
-                                        onClick={() =>
-                                            setShowChangePw((v) => !v)
-                                        }
-                                    >
-                                        Change Password
-                                    </button>
+                                    <div className="sa-controls-row">
+                                        <DigosWeatherBadge />
+                                        <button
+                                            type="button"
+                                            className="sa-btn-light px-3 py-1.5 text-xs"
+                                            onClick={() =>
+                                                setShowChangePw((v) => !v)
+                                            }
+                                        >
+                                            Change Password
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {showChangePw && (

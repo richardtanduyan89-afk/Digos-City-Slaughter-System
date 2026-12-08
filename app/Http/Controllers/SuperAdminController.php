@@ -12,6 +12,8 @@ use App\Models\StdrRecord;
 use App\Models\TraineeSheet;
 use App\Models\TrainingEvaluation;
 use App\Models\User;
+use App\Services\ComplianceAuditService;
+use App\Services\SlaughterFeeService;
 use App\Support\SlaughterhouseAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,11 @@ use Inertia\Response;
 
 class SuperAdminController extends Controller
 {
+    public function __construct(
+        private readonly SlaughterFeeService $feeService,
+        private readonly ComplianceAuditService $auditService,
+    ) {}
+
     public function index(Request $request): Response|RedirectResponse
     {
         $actor = $request->user();
@@ -119,19 +126,7 @@ class SuperAdminController extends Controller
             'prices.*' => ['required', 'numeric', 'min:0'],
         ]);
 
-        $allowed = ['Carabao', 'Cow', 'Pig (>50kg)', 'Pig (<=50kg)', 'Goat'];
-
-        foreach ($allowed as $species) {
-            if (! array_key_exists($species, $validated['prices'])) {
-                continue;
-            }
-            SpeciesPrice::updateOrCreate(
-                ['species' => $species],
-                ['price_per_katay' => $validated['prices'][$species]]
-            );
-        }
-
-        SpeciesPrice::where('species', 'Pig')->delete();
+        $this->feeService->updateRates($validated['prices']);
 
         $this->logAction($request, 'Slaughterhouse Records', 'Updated Species Price per Katay rates');
 
@@ -543,21 +538,10 @@ class SuperAdminController extends Controller
 
     private function logAction(Request $request, string $module, string $activity): void
     {
-        $actor = $request->user();
-        if (! $actor) {
+        if (! $request->user()) {
             return;
         }
 
-        ActivityLog::create([
-            'user_name' => $actor->name,
-            'user_email' => $actor->email,
-            'role' => $actor->role ?? 'Super Admin',
-            'module' => $module,
-            'activity' => $activity,
-            'log_date' => now()->format('d M Y'),
-            'time_in' => now()->format('h:i A'),
-            'time_out' => '— (On Duty)',
-            'status' => 'On Duty',
-        ]);
+        $this->auditService->recordActivity($request, $module, $activity);
     }
 }

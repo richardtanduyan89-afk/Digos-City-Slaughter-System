@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'digos_weather' => [
+        'base_url' => env('DIGOS_WEATHER_API_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'latitude' => (float) env('DIGOS_WEATHER_LAT', 6.7497),
+        'longitude' => (float) env('DIGOS_WEATHER_LON', 125.3572),
+        'timeout' => (int) env('DIGOS_WEATHER_TIMEOUT', 5),
+        'retry_times' => (int) env('DIGOS_WEATHER_RETRY_TIMES', 2),
+        'retry_sleep_ms' => (int) env('DIGOS_WEATHER_RETRY_SLEEP_MS', 200),
+        'cache_ttl' => (int) env('DIGOS_WEATHER_CACHE_TTL', 600),
+    ],
+
 ];

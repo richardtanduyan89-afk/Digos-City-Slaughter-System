@@ -11,6 +11,7 @@ use App\Models\SpeciesPrice;
 use App\Models\StdrRecord;
 use App\Models\TrainingEvaluation;
 use App\Models\User;
+use App\Services\ComplianceAuditService;
 use App\Support\SlaughterhouseAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,10 @@ use Inertia\Response;
 
 class UserPortalController extends Controller
 {
+    public function __construct(
+        private readonly ComplianceAuditService $auditService,
+    ) {}
+
     public function index(Request $request): Response|RedirectResponse
     {
         $user = $request->user();
@@ -166,7 +171,7 @@ class UserPortalController extends Controller
             ? ($actor->role === 'Trainee' ? "{$actor->name} (Trainee)" : $actor->name)
             : 'Authorized Staff';
 
-        RequiredForm::create([
+        $form = RequiredForm::create([
             'form_code' => $code,
             'title' => Str::title(trim($validated['title'])),
             'file_path' => $filePath,
@@ -176,6 +181,7 @@ class UserPortalController extends Controller
             'approval_status' => 'Pending',
         ]);
 
+        $this->auditService->notifyFormEvent($form->id, 'submitted', $actor?->name ?? 'Authorized Staff');
         $this->logAction($request, 'Required Employee Forms', "Submitted compliance form {$code}");
 
         return back();
@@ -224,6 +230,12 @@ class UserPortalController extends Controller
             'approved_at' => now(),
             'remarks' => trim($validated['remarks'] ?? '') ?: null,
         ]);
+
+        $this->auditService->notifyFormEvent(
+            $requiredForm->id,
+            strtolower($validated['approval_status']),
+            $reviewerName,
+        );
 
         $this->logAction(
             $request,
@@ -294,21 +306,10 @@ class UserPortalController extends Controller
 
     private function logAction(Request $request, string $module, string $activity): void
     {
-        $actor = $request->user();
-        if (! $actor) {
+        if (! $request->user()) {
             return;
         }
 
-        ActivityLog::create([
-            'user_name' => $actor->name,
-            'user_email' => $actor->email,
-            'role' => $actor->role ?? 'Employee',
-            'module' => $module,
-            'activity' => $activity,
-            'log_date' => now()->format('d M Y'),
-            'time_in' => now()->format('h:i A'),
-            'time_out' => '— (On Duty)',
-            'status' => 'On Duty',
-        ]);
+        $this->auditService->recordActivity($request, $module, $activity);
     }
 }

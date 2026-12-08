@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ActivityLog;
+use App\Exceptions\UnauthorizedModuleException;
 use App\Models\TraineeSheet;
 use App\Models\TrainingEvaluation;
 use App\Models\User;
+use App\Services\ComplianceAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class TraineeSheetController extends Controller
 {
+    public function __construct(
+        private readonly ComplianceAuditService $auditService,
+    ) {}
     /**
      * Collect all distinct trainee names from registered Trainee users,
      * TrainingEvaluation rows, and existing TraineeSheet rows.
@@ -37,7 +41,10 @@ class TraineeSheetController extends Controller
     {
         $actor = $request->user();
         if (! $actor || (! $actor->hasAnyRole(['Super Admin', 'Admin']) && ! in_array($actor->role, ['Super Admin', 'Admin'], true))) {
-            abort(403, 'Only Meat Inspectors and Super Admins can record trainee sheets.');
+            throw new UnauthorizedModuleException(
+                'Only Meat Inspectors and Super Admins can record trainee sheets.',
+                ['user_id' => $actor?->id, 'role' => $actor?->role],
+            );
         }
 
         $validated = $request->validate([
@@ -116,16 +123,11 @@ class TraineeSheetController extends Controller
             ]
         );
 
-        ActivityLog::create([
-            'user_name' => $actor->name,
-            'user_email' => $actor->email,
-            'role' => $actor->role,
-            'module' => 'Time Recording & Violations',
-            'activity' => "Updated time recording & violations sheet for {$traineeName}",
-            'time_in' => now()->format('h:i A'),
-            'time_out' => '—',
-            'status' => 'On Duty',
-        ]);
+        $this->auditService->recordActivity(
+            $request,
+            'Time Recording & Violations',
+            "Updated time recording & violations sheet for {$traineeName}",
+        );
 
         return back();
     }
