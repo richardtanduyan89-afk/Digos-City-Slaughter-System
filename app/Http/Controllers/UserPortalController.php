@@ -124,7 +124,7 @@ class UserPortalController extends Controller
     {
         $validated = $request->validate([
             'batch_code' => ['required', 'string', 'max:40', 'unique:slaughter_batches,batch_code'],
-            'species' => ['required', Rule::in(['Carabao', 'Cow', 'Pig', 'Goat'])],
+            'species' => ['required', Rule::in(['Carabao', 'Cow', 'Pig (>50kg)', 'Pig (<=50kg)', 'Pig', 'Goat'])],
             'head_count' => ['required', 'integer', 'min:1'],
             'weight_kg' => ['required', 'numeric', 'min:1'],
             'slaughter_date' => ['required', 'string', 'max:40'],

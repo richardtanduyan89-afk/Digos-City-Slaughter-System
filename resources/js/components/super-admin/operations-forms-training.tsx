@@ -164,6 +164,32 @@ export function MeatInspectionsModule({
 /* ==========================================================================
    MODULE 3: SLAUGHTERHOUSE RECORDS & PRICE PER KATAY
    ========================================================================== */
+const SPECIES_TIERS = [
+    { key: 'Carabao', label: 'Carabao', sub: 'per head', fallback: 500 },
+    { key: 'Cow', label: 'Cow', sub: 'per head', fallback: 450 },
+    { key: 'Pig (>50kg)', label: 'Pig (>50kg)', sub: 'over 50 kg / head', fallback: 260 },
+    { key: 'Pig (<=50kg)', label: 'Pig (≤50kg)', sub: '50 kg & below / head', fallback: 150 },
+    { key: 'Goat', label: 'Goat', sub: 'per head', fallback: 150 },
+] as const;
+
+function resolveBatchUnitPrice(
+    batch: SlaughterBatch,
+    priceLookup: Record<string, number>,
+): number {
+    const key = batch.species.toLowerCase();
+    if (priceLookup[key] !== undefined) {
+        return priceLookup[key];
+    }
+    if (key === 'pig' || key === 'hog') {
+        const avgWeight =
+            Number(batch.weight_kg) / Math.max(1, Number(batch.head_count));
+        return avgWeight > 50
+            ? (priceLookup['pig (>50kg)'] ?? 260)
+            : (priceLookup['pig (<=50kg)'] ?? 150);
+    }
+    return 0;
+}
+
 export function SlaughterhouseModule({
     speciesPrices,
     batches,
@@ -175,7 +201,8 @@ export function SlaughterhouseModule({
         const map: Record<string, string> = {
             Carabao: '500',
             Cow: '450',
-            Pig: '100',
+            'Pig (>50kg)': '260',
+            'Pig (<=50kg)': '150',
             Goat: '150',
         };
         speciesPrices.forEach((p) => {
@@ -196,7 +223,13 @@ export function SlaughterhouseModule({
     }, [initialPriceMap]);
 
     const priceLookup = useMemo(() => {
-        const map: Record<string, number> = {};
+        const map: Record<string, number> = {
+            carabao: 500,
+            cow: 450,
+            'pig (>50kg)': 260,
+            'pig (<=50kg)': 150,
+            goat: 150,
+        };
         speciesPrices.forEach((p) => {
             map[p.species.toLowerCase()] = Number(p.price_per_katay);
         });
@@ -213,7 +246,8 @@ export function SlaughterhouseModule({
                 prices: {
                     Carabao: Number(prices.Carabao || 0),
                     Cow: Number(prices.Cow || 0),
-                    Pig: Number(prices.Pig || 0),
+                    'Pig (>50kg)': Number(prices['Pig (>50kg)'] || 0),
+                    'Pig (<=50kg)': Number(prices['Pig (<=50kg)'] || 0),
                     Goat: Number(prices.Goat || 0),
                 },
             },
@@ -270,25 +304,26 @@ export function SlaughterhouseModule({
                     )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                    {(['Carabao', 'Cow', 'Pig', 'Goat'] as const).map((sp) => (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    {SPECIES_TIERS.map((sp) => (
                         <div
-                            key={sp}
+                            key={sp.key}
                             className="rounded-xl border border-[#e4e7ec] bg-white p-3.5"
                         >
                             <div className="text-xs font-bold tracking-wide text-[#667085] uppercase">
-                                {sp}
+                                {sp.label}
                             </div>
                             <div className="sa-tabular mt-1 text-xl font-extrabold text-[#111318]">
                                 ₱
                                 {Number(
-                                    priceLookup[sp.toLowerCase()] ?? 0,
+                                    priceLookup[sp.key.toLowerCase()] ??
+                                        sp.fallback,
                                 ).toLocaleString('en-PH', {
                                     minimumFractionDigits: 2,
                                 })}
                             </div>
                             <div className="mt-0.5 text-[11px] text-[#667085]">
-                                per head
+                                {sp.sub}
                             </div>
                         </div>
                     ))}
@@ -296,22 +331,24 @@ export function SlaughterhouseModule({
 
                 <form
                     onSubmit={handleSavePrices}
-                    className="grid grid-cols-2 items-end gap-3 pt-1 md:grid-cols-5"
+                    className="grid grid-cols-2 items-end gap-3 pt-1 sm:grid-cols-3 lg:grid-cols-6"
                 >
-                    {(['Carabao', 'Cow', 'Pig', 'Goat'] as const).map((sp) => (
-                        <div className="sa-field" key={sp}>
-                            <label htmlFor={`price-${sp}`}>{sp} (₱)</label>
+                    {SPECIES_TIERS.map((sp) => (
+                        <div className="sa-field" key={sp.key}>
+                            <label htmlFor={`price-${sp.key}`}>
+                                {sp.label} (₱)
+                            </label>
                             <input
-                                id={`price-${sp}`}
+                                id={`price-${sp.key}`}
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 className="sa-input sa-tabular"
-                                value={prices[sp] ?? ''}
+                                value={prices[sp.key] ?? ''}
                                 onChange={(e) =>
                                     setPrices((prev) => ({
                                         ...prev,
-                                        [sp]: e.target.value,
+                                        [sp.key]: e.target.value,
                                     }))
                                 }
                                 required
@@ -365,9 +402,10 @@ export function SlaughterhouseModule({
                         </thead>
                         <tbody>
                             {filteredBatches.map((batch) => {
-                                const unitPrice =
-                                    priceLookup[batch.species.toLowerCase()] ??
-                                    0;
+                                const unitPrice = resolveBatchUnitPrice(
+                                    batch,
+                                    priceLookup,
+                                );
                                 const totalAmount =
                                     unitPrice * Number(batch.head_count);
                                 const isNoted =

@@ -76,7 +76,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // 2. Species Prices per Katay
-        foreach (['Carabao' => 500, 'Cow' => 450, 'Pig' => 100, 'Goat' => 150] as $sp => $price) {
+        foreach (['Carabao' => 500, 'Cow' => 450, 'Pig (>50kg)' => 260, 'Pig (<=50kg)' => 150, 'Goat' => 150] as $sp => $price) {
             SpeciesPrice::updateOrCreate(['species' => $sp], ['price_per_katay' => $price]);
         }
 

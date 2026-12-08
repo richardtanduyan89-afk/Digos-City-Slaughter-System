@@ -257,7 +257,7 @@ export function StaffSlaughterModule({
     batches: SlaughterBatch[];
 }) {
     const [batchCode, setBatchCode] = useState('');
-    const [species, setSpecies] = useState('Pig');
+    const [species, setSpecies] = useState('Pig (>50kg)');
     const [headCount, setHeadCount] = useState('');
     const [weightKg, setWeightKg] = useState('');
     const [slaughterDate, setSlaughterDate] = useState('06 Dec 2026');
@@ -269,7 +269,8 @@ export function StaffSlaughterModule({
         const map: Record<string, number> = {
             carabao: 500,
             cow: 450,
-            pig: 100,
+            'pig (>50kg)': 260,
+            'pig (<=50kg)': 150,
             goat: 150,
         };
         speciesPrices.forEach((p) => {
@@ -277,6 +278,21 @@ export function StaffSlaughterModule({
         });
         return map;
     }, [speciesPrices]);
+
+    const resolveUnitPrice = (batch: SlaughterBatch): number => {
+        const key = batch.species.toLowerCase();
+        if (priceLookup[key] !== undefined) {
+            return priceLookup[key];
+        }
+        if (key === 'pig' || key === 'hog') {
+            const avgWeight =
+                Number(batch.weight_kg) / Math.max(1, Number(batch.head_count));
+            return avgWeight > 50
+                ? (priceLookup['pig (>50kg)'] ?? 260)
+                : (priceLookup['pig (<=50kg)'] ?? 150);
+        }
+        return 0;
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -315,25 +331,41 @@ export function StaffSlaughterModule({
                 <h2>Slaughterhouse Records</h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {(['Carabao', 'Cow', 'Pig', 'Goat'] as const).map((sp) => (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {(
+                    [
+                        { key: 'Carabao', label: 'Carabao', sub: 'per head' },
+                        { key: 'Cow', label: 'Cow', sub: 'per head' },
+                        {
+                            key: 'Pig (>50kg)',
+                            label: 'Pig (>50kg)',
+                            sub: 'over 50 kg / head',
+                        },
+                        {
+                            key: 'Pig (<=50kg)',
+                            label: 'Pig (≤50kg)',
+                            sub: '50 kg & below / head',
+                        },
+                        { key: 'Goat', label: 'Goat', sub: 'per head' },
+                    ] as const
+                ).map((sp) => (
                     <div
-                        key={sp}
+                        key={sp.key}
                         className="rounded-xl border border-[#e4e7ec] bg-[#f8f9fb] p-3.5"
                     >
                         <div className="text-xs font-bold tracking-wide text-[#667085] uppercase">
-                            {sp}
+                            {sp.label}
                         </div>
                         <div className="sa-tabular mt-1 text-xl font-extrabold text-[#111318]">
                             ₱
                             {Number(
-                                priceLookup[sp.toLowerCase()] ?? 0,
+                                priceLookup[sp.key.toLowerCase()] ?? 0,
                             ).toLocaleString('en-PH', {
                                 minimumFractionDigits: 2,
                             })}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#667085]">
-                            per head
+                            {sp.sub}
                         </div>
                     </div>
                 ))}
@@ -382,7 +414,8 @@ export function StaffSlaughterModule({
                         >
                             <option value="Carabao">Carabao</option>
                             <option value="Cow">Cow</option>
-                            <option value="Pig">Pig</option>
+                            <option value="Pig (>50kg)">Pig (&gt;50kg)</option>
+                            <option value="Pig (<=50kg)">Pig (≤50kg)</option>
                             <option value="Goat">Goat</option>
                         </select>
                     </div>
@@ -455,8 +488,7 @@ export function StaffSlaughterModule({
                     </thead>
                     <tbody>
                         {batches.map((b) => {
-                            const rate =
-                                priceLookup[b.species.toLowerCase()] ?? 0;
+                            const rate = resolveUnitPrice(b);
                             const total = rate * b.head_count;
                             return (
                                 <tr key={b.id}>

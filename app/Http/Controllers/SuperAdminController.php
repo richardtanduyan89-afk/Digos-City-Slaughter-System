@@ -116,18 +116,22 @@ class SuperAdminController extends Controller
     {
         $validated = $request->validate([
             'prices' => ['required', 'array'],
-            'prices.Carabao' => ['required', 'numeric', 'min:0'],
-            'prices.Cow' => ['required', 'numeric', 'min:0'],
-            'prices.Pig' => ['required', 'numeric', 'min:0'],
-            'prices.Goat' => ['required', 'numeric', 'min:0'],
+            'prices.*' => ['required', 'numeric', 'min:0'],
         ]);
 
-        foreach ($validated['prices'] as $species => $price) {
+        $allowed = ['Carabao', 'Cow', 'Pig (>50kg)', 'Pig (<=50kg)', 'Goat'];
+
+        foreach ($allowed as $species) {
+            if (! array_key_exists($species, $validated['prices'])) {
+                continue;
+            }
             SpeciesPrice::updateOrCreate(
                 ['species' => $species],
-                ['price_per_katay' => $price]
+                ['price_per_katay' => $validated['prices'][$species]]
             );
         }
+
+        SpeciesPrice::where('species', 'Pig')->delete();
 
         $this->logAction($request, 'Slaughterhouse Records', 'Updated Species Price per Katay rates');
 
