@@ -39,29 +39,26 @@ class TraineePortalController extends Controller
             return redirect()->route('employee.index');
         }
 
+        $tab = (string) $request->query('tab', 'trainee-dashboard');
+        $lazy = fn (array $tabs, callable $loader) => in_array($tab, $tabs, true)
+            ? $loader()
+            : Inertia::optional($loader);
+
         $user->loadMissing('permissions');
         $permissions = $user->permissions->pluck('name')->values()->all();
         $has = fn (string $perm): bool => in_array($perm, $permissions, true);
 
-        $myActivityLogs = ActivityLog::where('user_email', $user->email)
-            ->orderByDesc('id')
-            ->limit(10)
-            ->get();
-
-        $myTrainingRecords = TrainingEvaluation::where('trainee_name', 'like', "%{$user->name}%")
+        $loadMyTraining = fn () => TrainingEvaluation::where('trainee_name', 'like', "%{$user->name}%")
             ->orderBy('id')
             ->get();
 
-        $myTraineeSheet = TraineeSheet::where('user_id', $user->id)
-            ->orWhereRaw('LOWER(trainee_name) = ?', [strtolower(trim($user->name))])
-            ->first();
-
-        $allForms = RequiredForm::orderByDesc('id')->get();
-        $myForms = $allForms
+        $loadMyForms = fn () => RequiredForm::orderByDesc('id')
+            ->get()
             ->filter(fn (RequiredForm $f) => stripos($f->employee_name, $user->name) !== false)
             ->values();
 
         return Inertia::render('trainee-portal', [
+            'initialTab' => $tab,
             'grantedPermissions' => $permissions,
             'availableModules' => SlaughterhouseAccess::modules(),
             'traineeProfile' => [
@@ -75,32 +72,37 @@ class TraineePortalController extends Controller
                 'work_schedule' => $user->work_schedule ?: 'Shift B · 10:00 AM – 06:00 PM',
                 'duty_status' => $user->duty_status ?: 'On Duty',
             ],
-            'myTrainingRecords' => $myTrainingRecords,
-            'myTraineeSheet' => $myTraineeSheet,
-            'myForms' => $myForms,
-            'myActivityLogs' => $myActivityLogs,
-            'stdrRecords' => $has('dashboard.access')
+            'myTrainingRecords' => $lazy(['trainee-dashboard'], $loadMyTraining),
+            'myTraineeSheet' => $lazy(['trainee-sheet'], fn () => TraineeSheet::where('user_id', $user->id)
+                ->orWhereRaw('LOWER(trainee_name) = ?', [strtolower(trim($user->name))])
+                ->first()),
+            'myForms' => $lazy(['trainee-dashboard'], $loadMyForms),
+            'myActivityLogs' => $lazy(['trainee-dashboard'], fn () => ActivityLog::where('user_email', $user->email)
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get()),
+            'stdrRecords' => $lazy(['stdr'], fn () => $has('dashboard.access')
                 ? StdrRecord::orderBy('species')->orderBy('day')->get()
-                : [],
-            'speciesPrices' => $has('slaughter.access')
+                : []),
+            'speciesPrices' => $lazy(['slaughter'], fn () => $has('slaughter.access')
                 ? SpeciesPrice::orderBy('id')->get()
-                : [],
-            'slaughterBatches' => $has('slaughter.access')
+                : []),
+            'slaughterBatches' => $lazy(['slaughter'], fn () => $has('slaughter.access')
                 ? SlaughterBatch::orderByDesc('id')->get()
-                : [],
-            'meatInspections' => $has('inspections.access')
+                : []),
+            'meatInspections' => $lazy(['inspections'], fn () => $has('inspections.access')
                 ? MeatInspection::orderByDesc('id')->get()
-                : [],
-            'requiredForms' => ($has('forms.access') || $has('forms.approve'))
-                ? $myForms
-                : [],
-            'trainingEvaluations' => $has('training.access')
-                ? $myTrainingRecords
-                : [],
-            'documents' => $has('sbert.access')
+                : []),
+            'requiredForms' => $lazy(['forms'], fn () => ($has('forms.access') || $has('forms.approve'))
+                ? $loadMyForms()
+                : []),
+            'trainingEvaluations' => $lazy(['training'], fn () => $has('training.access')
+                ? $loadMyTraining()
+                : []),
+            'documents' => $lazy(['sbert'], fn () => $has('sbert.access')
                 ? Document::orderByDesc('id')->get()
-                : [],
-            'users' => ($has('employees.access') || $has('dashboard.access'))
+                : []),
+            'users' => $lazy(['stdr', 'employees'], fn () => ($has('employees.access') || $has('dashboard.access'))
                 ? User::where('id', $user->id)->get([
                     'id',
                     'name',
@@ -112,10 +114,10 @@ class TraineePortalController extends Controller
                     'work_schedule',
                     'duty_status',
                 ])
-                : [],
-            'activityLogs' => $has('activity.access')
+                : []),
+            'activityLogs' => $lazy(['activity'], fn () => $has('activity.access')
                 ? ActivityLog::where('user_email', $user->email)->orderByDesc('id')->limit(100)->get()
-                : [],
+                : []),
         ]);
     }
 }

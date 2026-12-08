@@ -1,6 +1,8 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { ButtonSpinner } from '@/components/ui/button-spinner';
+import { TabLoadingPanel } from '@/components/ui/tab-loading-panel';
+import { useLazyTab } from '@/hooks/use-lazy-tab';
 import {
     EmployeesModule,
     ManageUsersModule,
@@ -106,8 +108,73 @@ function getInitials(formattedName: string): string {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const SUPER_ADMIN_TAB_PROPS: Record<NavTabId, string[]> = {
+    dashboard: ['stdrRecords', 'users'],
+    inspections: ['meatInspections'],
+    slaughter: ['speciesPrices', 'slaughterBatches'],
+    forms: ['requiredForms'],
+    training: ['trainingEvaluations', 'traineeSheets', 'traineeOptions'],
+    employees: ['users'],
+    sbert: ['documents'],
+    users: ['users'],
+    activity: ['activityLogs'],
+};
+
+const SUPER_ADMIN_TAB_LABELS: Record<NavTabId, string> = {
+    dashboard: 'Dashboard',
+    inspections: 'Meat Inspection Records',
+    slaughter: 'Slaughterhouse Records',
+    forms: 'Required & Pending Forms',
+    training: 'BASIC, RAT, ATT Training',
+    employees: 'Employees & Schedules',
+    sbert: 'Upload & SBERT Search',
+    users: 'Manage Users & Roles',
+    activity: 'System Activity',
+};
+
 export default function Dashboard(props: SuperAdminPageProps) {
-    const [activeTab, setActiveTab] = useState<NavTabId>('dashboard');
+    const isTabReady = useCallback(
+        (tab: NavTabId): boolean => {
+            switch (tab) {
+                case 'dashboard':
+                    return (
+                        props.stdrRecords !== undefined &&
+                        props.users !== undefined
+                    );
+                case 'inspections':
+                    return props.meatInspections !== undefined;
+                case 'slaughter':
+                    return (
+                        props.speciesPrices !== undefined &&
+                        props.slaughterBatches !== undefined
+                    );
+                case 'forms':
+                    return props.requiredForms !== undefined;
+                case 'training':
+                    return (
+                        props.trainingEvaluations !== undefined &&
+                        props.traineeSheets !== undefined &&
+                        props.traineeOptions !== undefined
+                    );
+                case 'employees':
+                case 'users':
+                    return props.users !== undefined;
+                case 'sbert':
+                    return props.documents !== undefined;
+                case 'activity':
+                    return props.activityLogs !== undefined;
+            }
+        },
+        [props],
+    );
+
+    const { activeTab, loadingTab, selectTab } = useLazyTab<NavTabId>({
+        basePath: '/dashboard',
+        defaultTab: 'dashboard',
+        initialTab: props.initialTab,
+        tabProps: SUPER_ADMIN_TAB_PROPS,
+        isTabReady,
+    });
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
     const page = usePage<{ auth?: { user?: AuthUser } }>();
@@ -292,7 +359,7 @@ export default function Dashboard(props: SuperAdminPageProps) {
                                                 type="button"
                                                 className={`sa-nav-item${activeTab === item.id ? ' active' : ''}${item.nowrap ? ' whitespace-nowrap' : ''}`}
                                                 onClick={() => {
-                                                    setActiveTab(item.id);
+                                                    selectTab(item.id);
                                                     setMobileNavOpen(false);
                                                 }}
                                             >
@@ -338,58 +405,86 @@ export default function Dashboard(props: SuperAdminPageProps) {
 
                     {/* RIGHT MAIN WORKSPACE */}
                     <main className="sa-main">
-                        {activeTab === 'dashboard' && (
-                            <StdrModule
-                                stdrRecords={props.stdrRecords}
-                                users={props.users}
-                                onNavigate={setActiveTab}
+                        {loadingTab === activeTab || !isTabReady(activeTab) ? (
+                            <TabLoadingPanel
+                                label={SUPER_ADMIN_TAB_LABELS[activeTab]}
                             />
-                        )}
+                        ) : (
+                            <>
+                                {activeTab === 'dashboard' && (
+                                    <StdrModule
+                                        stdrRecords={props.stdrRecords ?? []}
+                                        users={props.users ?? []}
+                                        onNavigate={selectTab}
+                                    />
+                                )}
 
-                        {activeTab === 'inspections' && (
-                            <MeatInspectionsModule
-                                inspections={props.meatInspections}
-                            />
-                        )}
+                                {activeTab === 'inspections' && (
+                                    <MeatInspectionsModule
+                                        inspections={
+                                            props.meatInspections ?? []
+                                        }
+                                    />
+                                )}
 
-                        {activeTab === 'slaughter' && (
-                            <SlaughterhouseModule
-                                speciesPrices={props.speciesPrices}
-                                batches={props.slaughterBatches}
-                            />
-                        )}
+                                {activeTab === 'slaughter' && (
+                                    <SlaughterhouseModule
+                                        speciesPrices={
+                                            props.speciesPrices ?? []
+                                        }
+                                        batches={props.slaughterBatches ?? []}
+                                    />
+                                )}
 
-                        {activeTab === 'forms' && (
-                            <RequiredFormsModule forms={props.requiredForms} />
-                        )}
+                                {activeTab === 'forms' && (
+                                    <RequiredFormsModule
+                                        forms={props.requiredForms ?? []}
+                                    />
+                                )}
 
-                        {activeTab === 'training' && (
-                            <TrainingModule
-                                evaluations={props.trainingEvaluations}
-                                traineeSheets={props.traineeSheets}
-                                traineeOptions={props.traineeOptions}
-                                recorderName={displayName}
-                            />
-                        )}
+                                {activeTab === 'training' && (
+                                    <TrainingModule
+                                        evaluations={
+                                            props.trainingEvaluations ?? []
+                                        }
+                                        traineeSheets={
+                                            props.traineeSheets ?? []
+                                        }
+                                        traineeOptions={
+                                            props.traineeOptions ?? []
+                                        }
+                                        recorderName={displayName}
+                                    />
+                                )}
 
-                        {activeTab === 'employees' && (
-                            <EmployeesModule users={props.users} />
-                        )}
+                                {activeTab === 'employees' && (
+                                    <EmployeesModule
+                                        users={props.users ?? []}
+                                    />
+                                )}
 
-                        {activeTab === 'sbert' && (
-                            <SbertDocumentsModule documents={props.documents} />
-                        )}
+                                {activeTab === 'sbert' && (
+                                    <SbertDocumentsModule
+                                        documents={props.documents ?? []}
+                                    />
+                                )}
 
-                        {activeTab === 'users' && (
-                            <ManageUsersModule
-                                users={props.users}
-                                availableModules={props.availableModules}
-                                roleDefaults={props.roleDefaults}
-                            />
-                        )}
+                                {activeTab === 'users' && (
+                                    <ManageUsersModule
+                                        users={props.users ?? []}
+                                        availableModules={
+                                            props.availableModules
+                                        }
+                                        roleDefaults={props.roleDefaults}
+                                    />
+                                )}
 
-                        {activeTab === 'activity' && (
-                            <SystemActivityModule logs={props.activityLogs} />
+                                {activeTab === 'activity' && (
+                                    <SystemActivityModule
+                                        logs={props.activityLogs ?? []}
+                                    />
+                                )}
+                            </>
                         )}
                     </main>
                 </div>

@@ -42,68 +42,62 @@ class SuperAdminController extends Controller
             return redirect()->route('portal.index');
         }
 
-        $users = User::with(['roles', 'permissions'])
-            ->orderBy('id')
-            ->get([
-                'id',
-                'name',
-                'email',
-                'role',
-                'department',
-                'approval_status',
-                'station',
-                'work_schedule',
-                'duty_status',
-            ])
-            ->map(function (User $u): array {
-                return [
-                    'id' => $u->id,
-                    'name' => $u->name,
-                    'email' => $u->email,
-                    'role' => $u->role,
-                    'department' => $u->department,
-                    'approval_status' => $u->approval_status,
-                    'station' => $u->station,
-                    'work_schedule' => $u->work_schedule,
-                    'duty_status' => $u->duty_status,
-                    'spatie_roles' => $u->roles->pluck('name')->values()->all(),
-                    'permissions' => $u->role === 'Super Admin'
-                        ? SlaughterhouseAccess::permissionNames()
-                        : $u->permissions->pluck('name')->values()->all(),
-                ];
-            });
+        $tab = (string) $request->query('tab', 'dashboard');
+        $lazy = fn (array $tabs, callable $loader) => in_array($tab, $tabs, true)
+            ? $loader()
+            : Inertia::optional($loader);
+
+        $loadUsers = function () {
+            return User::with(['roles', 'permissions'])
+                ->orderBy('id')
+                ->get([
+                    'id',
+                    'name',
+                    'email',
+                    'role',
+                    'department',
+                    'approval_status',
+                    'station',
+                    'work_schedule',
+                    'duty_status',
+                ])
+                ->map(function (User $u): array {
+                    return [
+                        'id' => $u->id,
+                        'name' => $u->name,
+                        'email' => $u->email,
+                        'role' => $u->role,
+                        'department' => $u->department,
+                        'approval_status' => $u->approval_status,
+                        'station' => $u->station,
+                        'work_schedule' => $u->work_schedule,
+                        'duty_status' => $u->duty_status,
+                        'spatie_roles' => $u->roles->pluck('name')->values()->all(),
+                        'permissions' => $u->role === 'Super Admin'
+                            ? SlaughterhouseAccess::permissionNames()
+                            : $u->permissions->pluck('name')->values()->all(),
+                    ];
+                });
+        };
 
         $roleDefaults = [];
         foreach (SlaughterhouseAccess::ROLES as $roleName) {
             $roleDefaults[$roleName] = SlaughterhouseAccess::defaultPermissionsForRole($roleName);
         }
 
-        $trainingEvaluations = TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get();
-        $traineeSheets = TraineeSheet::orderBy('trainee_name')->get();
-        $traineeOptions = collect($users)
-            ->where('role', 'Trainee')
-            ->pluck('name')
-            ->merge($trainingEvaluations->pluck('trainee_name'))
-            ->merge($traineeSheets->pluck('trainee_name'))
-            ->map(fn ($n) => trim((string) $n))
-            ->filter()
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values()
-            ->all();
-
         return Inertia::render('dashboard', [
-            'stdrRecords' => StdrRecord::orderBy('species')->orderBy('day')->get(),
-            'speciesPrices' => SpeciesPrice::orderBy('id')->get(),
-            'slaughterBatches' => SlaughterBatch::orderByDesc('id')->get(),
-            'meatInspections' => MeatInspection::orderByDesc('id')->get(),
-            'requiredForms' => RequiredForm::orderBy('id')->get(),
-            'trainingEvaluations' => $trainingEvaluations,
-            'traineeSheets' => $traineeSheets,
-            'traineeOptions' => $traineeOptions,
-            'documents' => Document::orderByDesc('id')->get(),
-            'users' => $users,
-            'activityLogs' => ActivityLog::orderByDesc('id')->limit(100)->get(),
+            'initialTab' => $tab,
+            'stdrRecords' => $lazy(['dashboard'], fn () => StdrRecord::orderBy('species')->orderBy('day')->get()),
+            'speciesPrices' => $lazy(['slaughter'], fn () => SpeciesPrice::orderBy('id')->get()),
+            'slaughterBatches' => $lazy(['slaughter'], fn () => SlaughterBatch::orderByDesc('id')->get()),
+            'meatInspections' => $lazy(['inspections'], fn () => MeatInspection::orderByDesc('id')->get()),
+            'requiredForms' => $lazy(['forms'], fn () => RequiredForm::orderBy('id')->get()),
+            'trainingEvaluations' => $lazy(['training'], fn () => TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get()),
+            'traineeSheets' => $lazy(['training'], fn () => TraineeSheet::orderBy('trainee_name')->get()),
+            'traineeOptions' => $lazy(['training'], fn () => TraineeSheetController::traineeOptions()),
+            'documents' => $lazy(['sbert'], fn () => Document::orderByDesc('id')->get()),
+            'users' => $lazy(['dashboard', 'employees', 'users'], $loadUsers),
+            'activityLogs' => $lazy(['activity'], fn () => ActivityLog::orderByDesc('id')->limit(100)->get()),
             'availableModules' => SlaughterhouseAccess::modules(),
             'roleDefaults' => $roleDefaults,
         ]);

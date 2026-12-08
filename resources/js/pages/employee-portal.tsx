@@ -1,6 +1,8 @@
 import { Head, router } from '@inertiajs/react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { ButtonSpinner } from '@/components/ui/button-spinner';
+import { TabLoadingPanel } from '@/components/ui/tab-loading-panel';
+import { useLazyTab } from '@/hooks/use-lazy-tab';
 import {
     ChangePasswordPanel,
     StaffFormsModule,
@@ -108,11 +110,84 @@ function getInitials(formattedName: string): string {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const EMPLOYEE_TAB_PROPS: Record<EmployeeTabId, string[]> = {
+    'emp-dashboard': ['myActivityLogs', 'dashboardForms', 'dashboardBatches'],
+    stdr: ['stdrRecords', 'users'],
+    inspections: ['meatInspections'],
+    slaughter: ['speciesPrices', 'slaughterBatches'],
+    forms: ['requiredForms'],
+    training: ['trainingEvaluations'],
+    employees: ['users'],
+    sbert: ['documents'],
+    activity: ['activityLogs'],
+};
+
+const EMPLOYEE_TAB_LABELS: Record<EmployeeTabId, string> = {
+    'emp-dashboard': 'Employee Dashboard',
+    stdr: 'STDR Analytics',
+    inspections: 'Meat Inspection Records',
+    slaughter: 'Slaughterhouse Records',
+    forms: 'Required & Pending Forms',
+    training: 'BASIC, RAT, ATT Training',
+    employees: 'Employees & Schedules',
+    sbert: 'Upload & SBERT Search',
+    activity: 'System Activity',
+};
+
 export default function EmployeePortal(props: EmployeePortalPageProps) {
-    const { employeeProfile, myActivityLogs, dashboardForms, dashboardBatches } =
-        props;
+    const { employeeProfile } = props;
+    const myActivityLogs = props.myActivityLogs ?? [];
+    const dashboardForms = props.dashboardForms ?? [];
+    const dashboardBatches = props.dashboardBatches ?? [];
     const displayName = formatTitleCaseName(employeeProfile.name);
-    const [activeTab, setActiveTab] = useState<EmployeeTabId>('emp-dashboard');
+
+    const isTabReady = useCallback(
+        (tab: EmployeeTabId): boolean => {
+            switch (tab) {
+                case 'emp-dashboard':
+                    return (
+                        props.myActivityLogs !== undefined &&
+                        props.dashboardForms !== undefined &&
+                        props.dashboardBatches !== undefined
+                    );
+                case 'stdr':
+                    return (
+                        props.stdrRecords !== undefined &&
+                        props.users !== undefined
+                    );
+                case 'inspections':
+                    return props.meatInspections !== undefined;
+                case 'slaughter':
+                    return (
+                        props.speciesPrices !== undefined &&
+                        props.slaughterBatches !== undefined
+                    );
+                case 'forms':
+                    return props.requiredForms !== undefined;
+                case 'training':
+                    return props.trainingEvaluations !== undefined;
+                case 'employees':
+                    return props.users !== undefined;
+                case 'sbert':
+                    return props.documents !== undefined;
+                case 'activity':
+                    return props.activityLogs !== undefined;
+            }
+        },
+        [props],
+    );
+
+    const {
+        activeTab,
+        loadingTab,
+        selectTab: setActiveTab,
+    } = useLazyTab<EmployeeTabId>({
+        basePath: '/employee',
+        defaultTab: 'emp-dashboard',
+        initialTab: props.initialTab,
+        tabProps: EMPLOYEE_TAB_PROPS,
+        isTabReady,
+    });
     const [showChangePw, setShowChangePw] = useState(false);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
@@ -407,6 +482,12 @@ export default function EmployeePortal(props: EmployeePortalPageProps) {
 
                     {/* RIGHT MAIN WORKSPACE */}
                     <main className="sa-main">
+                        {loadingTab === activeTab || !isTabReady(activeTab) ? (
+                            <TabLoadingPanel
+                                label={EMPLOYEE_TAB_LABELS[activeTab]}
+                            />
+                        ) : (
+                            <>
                         {activeTab === 'emp-dashboard' && (
                             <div className="flex min-h-0 flex-1 flex-col gap-4">
                                 <div className="sa-tab-header">
@@ -802,8 +883,8 @@ export default function EmployeePortal(props: EmployeePortalPageProps) {
                         {activeTab === 'stdr' &&
                             grantedSet.has('dashboard.access') && (
                                 <StdrModule
-                                    stdrRecords={props.stdrRecords}
-                                    users={props.users}
+                                    stdrRecords={props.stdrRecords ?? []}
+                                    users={props.users ?? []}
                                     onNavigate={handleStdrNavigate}
                                 />
                             )}
@@ -811,15 +892,15 @@ export default function EmployeePortal(props: EmployeePortalPageProps) {
                         {activeTab === 'inspections' &&
                             grantedSet.has('inspections.access') && (
                                 <StaffInspectionsModule
-                                    inspections={props.meatInspections}
+                                    inspections={props.meatInspections ?? []}
                                 />
                             )}
 
                         {activeTab === 'slaughter' &&
                             grantedSet.has('slaughter.access') && (
                                 <StaffSlaughterModule
-                                    speciesPrices={props.speciesPrices}
-                                    batches={props.slaughterBatches}
+                                    speciesPrices={props.speciesPrices ?? []}
+                                    batches={props.slaughterBatches ?? []}
                                 />
                             )}
 
@@ -827,7 +908,7 @@ export default function EmployeePortal(props: EmployeePortalPageProps) {
                             (grantedSet.has('forms.access') ||
                                 grantedSet.has('forms.approve')) && (
                                 <StaffFormsModule
-                                    forms={props.requiredForms}
+                                    forms={props.requiredForms ?? []}
                                     canApprove={grantedSet.has('forms.approve')}
                                     currentUserName={employeeProfile.name}
                                 />
@@ -836,19 +917,21 @@ export default function EmployeePortal(props: EmployeePortalPageProps) {
                         {activeTab === 'training' &&
                             grantedSet.has('training.access') && (
                                 <StaffTrainingViewer
-                                    evaluations={props.trainingEvaluations}
+                                    evaluations={
+                                        props.trainingEvaluations ?? []
+                                    }
                                 />
                             )}
 
                         {activeTab === 'employees' &&
                             grantedSet.has('employees.access') && (
-                                <EmployeesModule users={props.users} />
+                                <EmployeesModule users={props.users ?? []} />
                             )}
 
                         {activeTab === 'sbert' &&
                             grantedSet.has('sbert.access') && (
                                 <SbertDocumentsModule
-                                    documents={props.documents}
+                                    documents={props.documents ?? []}
                                     uploadUrl="/portal/documents"
                                 />
                             )}
@@ -856,9 +939,11 @@ export default function EmployeePortal(props: EmployeePortalPageProps) {
                         {activeTab === 'activity' &&
                             grantedSet.has('activity.access') && (
                                 <SystemActivityModule
-                                    logs={props.activityLogs}
+                                    logs={props.activityLogs ?? []}
                                 />
                             )}
+                            </>
+                        )}
                     </main>
                 </div>
             </div>

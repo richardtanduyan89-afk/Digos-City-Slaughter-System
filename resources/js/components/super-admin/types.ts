@@ -183,33 +183,35 @@ export type TraineeSheet = {
 };
 
 export type SuperAdminPageProps = {
-    stdrRecords: StdrRecord[];
-    speciesPrices: SpeciesPrice[];
-    slaughterBatches: SlaughterBatch[];
-    meatInspections: MeatInspection[];
-    requiredForms: RequiredForm[];
-    trainingEvaluations: TrainingEvaluation[];
-    traineeSheets: TraineeSheet[];
-    traineeOptions: string[];
-    documents: DocumentItem[];
-    users: ManagedUser[];
-    activityLogs: ActivityLogItem[];
+    initialTab?: string;
+    stdrRecords?: StdrRecord[];
+    speciesPrices?: SpeciesPrice[];
+    slaughterBatches?: SlaughterBatch[];
+    meatInspections?: MeatInspection[];
+    requiredForms?: RequiredForm[];
+    trainingEvaluations?: TrainingEvaluation[];
+    traineeSheets?: TraineeSheet[];
+    traineeOptions?: string[];
+    documents?: DocumentItem[];
+    users?: ManagedUser[];
+    activityLogs?: ActivityLogItem[];
     availableModules: Record<string, ModuleDefinition>;
     roleDefaults: Record<string, string[]>;
 };
 
 export type UserPortalPageProps = {
+    initialTab?: string;
     grantedPermissions: string[];
     availableModules: Record<string, ModuleDefinition>;
-    stdrRecords: StdrRecord[];
-    speciesPrices: SpeciesPrice[];
-    slaughterBatches: SlaughterBatch[];
-    meatInspections: MeatInspection[];
-    requiredForms: RequiredForm[];
-    trainingEvaluations: TrainingEvaluation[];
-    documents: DocumentItem[];
-    users: ManagedUser[];
-    activityLogs: ActivityLogItem[];
+    stdrRecords?: StdrRecord[];
+    speciesPrices?: SpeciesPrice[];
+    slaughterBatches?: SlaughterBatch[];
+    meatInspections?: MeatInspection[];
+    requiredForms?: RequiredForm[];
+    trainingEvaluations?: TrainingEvaluation[];
+    documents?: DocumentItem[];
+    users?: ManagedUser[];
+    activityLogs?: ActivityLogItem[];
 };
 
 export type EmployeeProfile = {
@@ -226,25 +228,25 @@ export type EmployeeProfile = {
 
 export type EmployeePortalPageProps = UserPortalPageProps & {
     employeeProfile: EmployeeProfile;
-    myActivityLogs: ActivityLogItem[];
-    dashboardForms: RequiredForm[];
-    dashboardBatches: SlaughterBatch[];
+    myActivityLogs?: ActivityLogItem[];
+    dashboardForms?: RequiredForm[];
+    dashboardBatches?: SlaughterBatch[];
 };
 
 export type AdminPortalPageProps = UserPortalPageProps & {
     adminProfile: EmployeeProfile;
-    myActivityLogs: ActivityLogItem[];
-    dashboardForms: RequiredForm[];
-    dashboardInspections: MeatInspection[];
-    dashboardBatches: SlaughterBatch[];
-    traineeSheets: TraineeSheet[];
-    traineeOptions: string[];
+    myActivityLogs?: ActivityLogItem[];
+    dashboardForms?: RequiredForm[];
+    dashboardInspections?: MeatInspection[];
+    dashboardBatches?: SlaughterBatch[];
+    traineeSheets?: TraineeSheet[];
+    traineeOptions?: string[];
 };
 
 export type TraineePortalPageProps = UserPortalPageProps & {
     traineeProfile: EmployeeProfile;
-    myTrainingRecords: TrainingEvaluation[];
-    myTraineeSheet: TraineeSheet | null;
-    myForms: RequiredForm[];
-    myActivityLogs: ActivityLogItem[];
+    myTrainingRecords?: TrainingEvaluation[];
+    myTraineeSheet?: TraineeSheet | null;
+    myForms?: RequiredForm[];
+    myActivityLogs?: ActivityLogItem[];
 };

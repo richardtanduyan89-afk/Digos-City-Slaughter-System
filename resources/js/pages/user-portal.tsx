@@ -1140,8 +1140,8 @@ export default function UserPortal(props: UserPortalPageProps) {
                         {activeTab === 'dashboard' &&
                             grantedSet.has('dashboard.access') && (
                                 <StdrModule
-                                    stdrRecords={props.stdrRecords}
-                                    users={props.users}
+                                    stdrRecords={props.stdrRecords ?? []}
+                                    users={props.users ?? []}
                                     onNavigate={handleSafeNavigate}
                                 />
                             )}
@@ -1149,39 +1149,43 @@ export default function UserPortal(props: UserPortalPageProps) {
                         {activeTab === 'inspections' &&
                             grantedSet.has('inspections.access') && (
                                 <StaffInspectionsModule
-                                    inspections={props.meatInspections}
+                                    inspections={props.meatInspections ?? []}
                                 />
                             )}
 
                         {activeTab === 'slaughter' &&
                             grantedSet.has('slaughter.access') && (
                                 <StaffSlaughterModule
-                                    speciesPrices={props.speciesPrices}
-                                    batches={props.slaughterBatches}
+                                    speciesPrices={props.speciesPrices ?? []}
+                                    batches={props.slaughterBatches ?? []}
                                 />
                             )}
 
                         {activeTab === 'forms' &&
                             grantedSet.has('forms.access') && (
-                                <StaffFormsModule forms={props.requiredForms} />
+                                <StaffFormsModule
+                                    forms={props.requiredForms ?? []}
+                                />
                             )}
 
                         {activeTab === 'training' &&
                             grantedSet.has('training.access') && (
                                 <StaffTrainingViewer
-                                    evaluations={props.trainingEvaluations}
+                                    evaluations={
+                                        props.trainingEvaluations ?? []
+                                    }
                                 />
                             )}
 
                         {activeTab === 'employees' &&
                             grantedSet.has('employees.access') && (
-                                <EmployeesModule users={props.users} />
+                                <EmployeesModule users={props.users ?? []} />
                             )}
 
                         {activeTab === 'sbert' &&
                             grantedSet.has('sbert.access') && (
                                 <SbertDocumentsModule
-                                    documents={props.documents}
+                                    documents={props.documents ?? []}
                                     uploadUrl="/portal/documents"
                                 />
                             )}
@@ -1189,7 +1193,7 @@ export default function UserPortal(props: UserPortalPageProps) {
                         {activeTab === 'activity' &&
                             grantedSet.has('activity.access') && (
                                 <SystemActivityModule
-                                    logs={props.activityLogs}
+                                    logs={props.activityLogs ?? []}
                                 />
                             )}
                     </main>

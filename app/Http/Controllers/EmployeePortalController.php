@@ -42,19 +42,17 @@ class EmployeePortalController extends Controller
             return redirect()->route('portal.index');
         }
 
+        $tab = (string) $request->query('tab', 'emp-dashboard');
+        $lazy = fn (array $tabs, callable $loader) => in_array($tab, $tabs, true)
+            ? $loader()
+            : Inertia::optional($loader);
+
         $user->loadMissing('permissions');
         $permissions = $user->permissions->pluck('name')->values()->all();
         $has = fn (string $perm): bool => in_array($perm, $permissions, true);
 
-        $myActivityLogs = ActivityLog::where('user_email', $user->email)
-            ->orderByDesc('id')
-            ->limit(10)
-            ->get();
-
-        $myForms = RequiredForm::orderByDesc('id')->get();
-        $recentBatches = SlaughterBatch::orderByDesc('id')->limit(6)->get();
-
         return Inertia::render('employee-portal', [
+            'initialTab' => $tab,
             'grantedPermissions' => $permissions,
             'availableModules' => SlaughterhouseAccess::modules(),
             'employeeProfile' => [
@@ -68,31 +66,34 @@ class EmployeePortalController extends Controller
                 'work_schedule' => $user->work_schedule ?: 'Shift A · 02:30 AM – 10:30 AM',
                 'duty_status' => $user->duty_status ?: 'On Duty',
             ],
-            'myActivityLogs' => $myActivityLogs,
-            'dashboardForms' => $myForms,
-            'dashboardBatches' => $recentBatches,
-            'stdrRecords' => $has('dashboard.access')
+            'myActivityLogs' => $lazy(['emp-dashboard'], fn () => ActivityLog::where('user_email', $user->email)
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get()),
+            'dashboardForms' => $lazy(['emp-dashboard'], fn () => RequiredForm::orderByDesc('id')->get()),
+            'dashboardBatches' => $lazy(['emp-dashboard'], fn () => SlaughterBatch::orderByDesc('id')->limit(6)->get()),
+            'stdrRecords' => $lazy(['stdr'], fn () => $has('dashboard.access')
                 ? StdrRecord::orderBy('species')->orderBy('day')->get()
-                : [],
-            'speciesPrices' => $has('slaughter.access')
+                : []),
+            'speciesPrices' => $lazy(['slaughter'], fn () => $has('slaughter.access')
                 ? SpeciesPrice::orderBy('id')->get()
-                : [],
-            'slaughterBatches' => $has('slaughter.access')
+                : []),
+            'slaughterBatches' => $lazy(['slaughter'], fn () => $has('slaughter.access')
                 ? SlaughterBatch::orderByDesc('id')->get()
-                : [],
-            'meatInspections' => $has('inspections.access')
+                : []),
+            'meatInspections' => $lazy(['inspections'], fn () => $has('inspections.access')
                 ? MeatInspection::orderByDesc('id')->get()
-                : [],
-            'requiredForms' => $has('forms.access')
-                ? $myForms
-                : [],
-            'trainingEvaluations' => $has('training.access')
+                : []),
+            'requiredForms' => $lazy(['forms'], fn () => $has('forms.access')
+                ? RequiredForm::orderByDesc('id')->get()
+                : []),
+            'trainingEvaluations' => $lazy(['training'], fn () => $has('training.access')
                 ? TrainingEvaluation::orderBy('trainee_name')->orderBy('id')->get()
-                : [],
-            'documents' => $has('sbert.access')
+                : []),
+            'documents' => $lazy(['sbert'], fn () => $has('sbert.access')
                 ? Document::orderByDesc('id')->get()
-                : [],
-            'users' => ($has('employees.access') || $has('dashboard.access'))
+                : []),
+            'users' => $lazy(['stdr', 'employees'], fn () => ($has('employees.access') || $has('dashboard.access'))
                 ? User::orderBy('id')->get([
                     'id',
                     'name',
@@ -104,10 +105,10 @@ class EmployeePortalController extends Controller
                     'work_schedule',
                     'duty_status',
                 ])
-                : [],
-            'activityLogs' => $has('activity.access')
+                : []),
+            'activityLogs' => $lazy(['activity'], fn () => $has('activity.access')
                 ? ActivityLog::orderByDesc('id')->limit(100)->get()
-                : [],
+                : []),
         ]);
     }
 }
