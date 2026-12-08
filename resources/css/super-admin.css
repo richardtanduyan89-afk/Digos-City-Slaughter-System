@@ -191,7 +191,7 @@
     background: #ffffff;
     border-color: #ffffff;
     color: #0b0e14;
-    font-weight: 700;
+    font-weight: 600;
     box-shadow:
         inset 4px 0 0 var(--sa-sapphire),
         0 6px 18px rgba(4, 14, 34, 0.35);
@@ -355,6 +355,7 @@
     height: 100%;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     background: #ffffff;
     border-radius: 1.15rem;
     padding: 1.25rem;
@@ -662,7 +663,7 @@
 .sa-toggle-btn.active {
     background: var(--sa-sapphire);
     color: #ffffff;
-    font-weight: 700;
+    font-weight: 600;
     box-shadow: 0 2px 6px rgba(11, 67, 153, 0.28);
 }
 
@@ -767,6 +768,14 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.82rem;
+}
+
+.sa-table.sa-table-fixed {
+    table-layout: fixed;
+}
+
+.sa-table.sa-table-fixed td {
+    overflow-wrap: break-word;
 }
 
 .sa-table th,

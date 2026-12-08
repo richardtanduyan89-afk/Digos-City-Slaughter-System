@@ -76,7 +76,15 @@ export function EmployeesModule({ users }: { users: ManagedUser[] }) {
             </div>
 
             <div className="sa-table-wrap">
-                <table className="sa-table">
+                <table className="sa-table sa-table-fixed min-w-[760px]">
+                    <colgroup>
+                        <col className="w-[12%]" />
+                        <col className="w-[18%]" />
+                        <col className="w-[12%]" />
+                        <col className="w-[22%]" />
+                        <col className="w-[26%]" />
+                        <col className="w-[10%]" />
+                    </colgroup>
                     <thead>
                         <tr>
                             <th>Employee ID</th>
@@ -1484,7 +1492,17 @@ export function SystemActivityModule({ logs }: { logs: ActivityLogItem[] }) {
             </div>
 
             <div className="sa-table-wrap">
-                <table className="sa-table">
+                <table className="sa-table sa-table-fixed min-w-[900px]">
+                    <colgroup>
+                        <col className="w-[18%]" />
+                        <col className="w-[9%]" />
+                        <col className="w-[15%]" />
+                        <col className="w-[26%]" />
+                        <col className="w-[9%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[7%]" />
+                    </colgroup>
                     <thead>
                         <tr>
                             <th>User</th>
