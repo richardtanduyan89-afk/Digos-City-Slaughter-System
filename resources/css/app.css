@@ -566,16 +566,73 @@
 
 @media (max-width: 640px) {
     .sh-login-card {
-        padding: 0.65rem;
-        gap: 0.75rem;
+        padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0.75rem
+            calc(1rem + env(safe-area-inset-bottom, 0px));
+        gap: 0.85rem;
     }
 
     .sh-login-visual {
-        min-height: 200px;
+        min-height: 190px;
         border-radius: 1rem;
+        padding: 1.25rem 1.25rem;
+    }
+
+    .sh-visual-brand {
+        font-size: 0.84rem;
+    }
+
+    .sh-visual-bottom-content h2 {
+        font-size: 1.45rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .sh-visual-bottom-content p {
+        font-size: 0.8rem;
+        margin-bottom: 0.85rem;
     }
 
     .sh-login-form-area {
-        padding: 1.25rem 0.75rem 1.5rem;
+        padding: 1rem 0.5rem 1.25rem;
+    }
+
+    .sh-brand-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .sh-brand-header h1 {
+        font-size: 2rem;
+    }
+
+    .sh-brand-header p {
+        font-size: 0.92rem;
+        margin-top: 0.45rem;
+    }
+
+    .sh-input-group {
+        margin-bottom: 1.05rem;
+    }
+
+    .sh-input-wrapper input {
+        font-size: 16px;
+        padding: 0.85rem 2.75rem 0.85rem 1rem;
+    }
+
+    .sh-form-options {
+        margin: 0.85rem 0 1.25rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .sh-login-btn {
+        min-height: 48px;
+        padding: 0.9rem 1.2rem;
+        font-size: 0.98rem;
+    }
+
+    .sh-panel-bottom-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        font-size: 0.78rem;
     }
 }
