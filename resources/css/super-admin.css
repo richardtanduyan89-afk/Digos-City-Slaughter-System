@@ -43,9 +43,7 @@
     display: grid;
     grid-template-columns: 265px 1fr;
     gap: 0.75rem;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid #ffffff;
     border-radius: 1.5rem;
     padding: 0.75rem;
@@ -100,14 +98,16 @@
 }
 
 .sa-sidebar-nav {
-    flex: 1;
+    flex: 1 1 0%;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 1.05rem;
-    margin: 1.2rem 0 auto;
-    padding: 0 2px 0.75rem 0;
+    gap: 0.95rem;
+    margin: 1rem 0 0.75rem;
+    padding: 0 2px 0.5rem 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     min-height: 0;
     scrollbar-width: none;
 }
@@ -119,12 +119,12 @@
 .sa-nav-group {
     display: flex;
     flex-direction: column;
-    gap: 0.42rem;
-    min-height: 0;
+    gap: 0.35rem;
+    flex-shrink: 0;
 }
 
 .sa-nav-group + .sa-nav-group {
-    padding-top: 1.05rem;
+    padding-top: 0.9rem;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
@@ -135,7 +135,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #b8c9e4;
-    padding: 0 0.75rem 0.25rem;
+    padding: 0 0.75rem 0.2rem;
     line-height: 1.2;
 }
 
@@ -144,18 +144,22 @@
     background: transparent;
     border: 1px solid transparent;
     color: #f1f5fb;
-    padding: 0.65rem 0.75rem;
+    padding: 0.58rem 0.75rem;
     border-radius: 10px;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    transition: all 0.18s ease;
+    gap: 0.7rem;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
     text-align: left;
-    min-height: 0;
+    flex-shrink: 0;
 }
 
 .sa-nav-item:focus-visible {
@@ -293,57 +297,96 @@
 
 @media (max-height: 880px) {
     .sa-shell {
-        padding: 0.6rem;
+        padding: 0.55rem;
     }
 
     .sa-layout {
-        padding: 0.6rem;
-        gap: 0.75rem;
+        padding: 0.55rem;
+        gap: 0.65rem;
     }
 
     .sa-sidebar {
-        padding: 1.15rem 1.2rem;
+        padding: 1rem 1rem;
     }
 
     .sa-sidebar-brand {
-        padding: 0.1rem 0.35rem 0.9rem;
+        padding: 0.05rem 0.35rem 0.75rem;
     }
 
     .sa-sidebar-nav {
-        gap: 0.85rem;
-        margin: 0.85rem 0 auto;
-        padding-bottom: 0.4rem;
+        gap: 0.75rem;
+        margin: 0.75rem 0 0.6rem;
+        padding-bottom: 0.35rem;
     }
 
     .sa-nav-group {
-        gap: 0.22rem;
+        gap: 0.25rem;
+    }
+
+    .sa-nav-group + .sa-nav-group {
+        padding-top: 0.72rem;
     }
 
     .sa-nav-group-label {
-        padding: 0 0.85rem 0.2rem;
+        padding: 0 0.7rem 0.15rem;
     }
 
     .sa-nav-item {
-        padding: 0.52rem 0.9rem;
-        font-size: 0.82rem;
+        padding: 0.48rem 0.72rem;
+        font-size: 0.81rem;
+        line-height: 1.28;
     }
 
     .sa-sidebar-footer {
-        padding-top: 0.8rem;
-        gap: 0.55rem;
+        padding-top: 0.72rem;
+        gap: 0.5rem;
     }
 
     .sa-user-card {
-        padding: 0.55rem 0.72rem;
+        padding: 0.52rem 0.68rem;
     }
 
     .sa-avatar {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
+        font-size: 0.8rem;
     }
 
     .sa-logout-btn {
-        padding: 0.54rem 0.9rem;
+        padding: 0.5rem 0.85rem;
+    }
+}
+
+@media (max-height: 700px) {
+    .sa-sidebar {
+        padding: 0.85rem 0.9rem;
+    }
+
+    .sa-sidebar-brand {
+        padding: 0 0.3rem 0.6rem;
+    }
+
+    .sa-sidebar-brand h2 {
+        font-size: 0.96rem;
+    }
+
+    .sa-sidebar-nav {
+        gap: 0.6rem;
+        margin: 0.6rem 0 0.5rem;
+    }
+
+    .sa-nav-group + .sa-nav-group {
+        padding-top: 0.58rem;
+    }
+
+    .sa-nav-item {
+        padding: 0.44rem 0.68rem;
+        font-size: 0.79rem;
+    }
+
+    .sa-sidebar-footer {
+        padding-top: 0.6rem;
+        gap: 0.42rem;
     }
 }
 
@@ -409,12 +452,17 @@
 }
 
 .sa-kpi-number {
-    font-size: 1.65rem;
+    font-size: clamp(1.22rem, 1.65vw, 1.65rem);
     font-weight: 800;
     color: var(--sa-text-dark);
     letter-spacing: -0.02em;
-    line-height: 1.15;
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.35rem;
+    row-gap: 0.1rem;
 }
 
 .sa-kpi-number small {
@@ -977,7 +1025,25 @@ mark.sa-sbert-mark {
 }
 
 /* ==================== RESPONSIVE ==================== */
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
+    .sa-layout {
+        grid-template-columns: 238px 1fr;
+    }
+
+    .sa-main {
+        padding: 1rem;
+    }
+
+    .sa-kpi-strip {
+        gap: 0.75rem;
+    }
+
+    .sa-kpi-card {
+        padding: 0.9rem 1rem;
+    }
+}
+
+@media (max-width: 1180px) {
     .sa-kpi-strip {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1071,8 +1137,8 @@ mark.sa-sbert-mark {
         position: fixed;
         inset: 0;
         background: rgba(8, 12, 20, 0.56);
-        backdrop-filter: blur(2px);
         z-index: 190;
+        touch-action: none;
     }
 
     .sa-sidebar {
@@ -1080,18 +1146,22 @@ mark.sa-sbert-mark {
         top: 0;
         left: 0;
         bottom: 0;
-        width: min(285px, 84vw);
-        height: 100dvh;
+        width: min(290px, 84vw);
+        height: auto;
+        max-height: 100dvh;
         z-index: 200;
         border-radius: 0 1.15rem 1.15rem 0;
         border-left: none;
-        transform: translateX(-105%);
-        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        padding: 1.25rem 1.1rem;
+        transform: translate3d(-105%, 0, 0);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+        overscroll-behavior: contain;
+        padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem
+            calc(1.1rem + env(safe-area-inset-bottom, 0px));
     }
 
     .sa-sidebar.open {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
     }
 
     .sa-sidebar-brand {
@@ -1183,12 +1253,25 @@ mark.sa-sbert-mark {
         font-size: 1.35rem;
     }
 
+    .sa-species-select {
+        width: auto;
+        min-width: 145px;
+        flex: 1 1 145px;
+        max-width: 100%;
+    }
+
+    .sa-cal-popover {
+        left: 0;
+        right: auto;
+        width: min(304px, calc(100vw - 2rem));
+    }
+
     .sa-chart-wrap {
         height: 240px;
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     .sa-kpi-strip {
         grid-template-columns: 1fr;
         gap: 0.75rem;

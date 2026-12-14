@@ -286,6 +286,13 @@ export default function StdrModule({ stdrRecords, users, onNavigate }: Props) {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: {
+                    duration: window.matchMedia(
+                        '(prefers-reduced-motion: reduce)',
+                    ).matches
+                        ? 0
+                        : 220,
+                },
                 onClick: (_event, elements) => {
                     if (mode === 'species' && elements.length > 0) {
                         const idx = elements[0].index;

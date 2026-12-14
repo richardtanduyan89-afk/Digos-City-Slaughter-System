@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { ButtonSpinner } from '@/components/ui/button-spinner';
 import { TabLoadingPanel } from '@/components/ui/tab-loading-panel';
-import { useLazyTab } from '@/hooks/use-lazy-tab';
+import { useLazyTab, useMobileDrawerLock } from '@/hooks/use-lazy-tab';
 import { DigosWeatherBadge } from '@/components/portal/digos-weather-badge';
 import {
     ChangePasswordPanel,
@@ -204,6 +204,7 @@ export default function AdminPortal(props: AdminPortalPageProps) {
         activeTab,
         loadingTab,
         selectTab: setActiveTab,
+        prefetchTab,
     } = useLazyTab<AdminTabId>({
         basePath: '/admin',
         defaultTab: 'admin-dashboard',
@@ -214,6 +215,8 @@ export default function AdminPortal(props: AdminPortalPageProps) {
     const [busyFormId, setBusyFormId] = useState<number | null>(null);
     const [showChangePw, setShowChangePw] = useState(false);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+    useMobileDrawerLock(mobileNavOpen, closeMobileNav);
     const [loggingOut, setLoggingOut] = useState(false);
 
     const grantedSet = useMemo(
@@ -491,6 +494,12 @@ export default function AdminPortal(props: AdminPortalPageProps) {
                                                 key={item.id}
                                                 type="button"
                                                 className={`sa-nav-item${activeTab === item.id ? ' active' : ''}${item.nowrap ? ' whitespace-nowrap' : ''}`}
+                                                onMouseEnter={() =>
+                                                    prefetchTab(item.id)
+                                                }
+                                                onFocus={() =>
+                                                    prefetchTab(item.id)
+                                                }
                                                 onClick={() => {
                                                     setActiveTab(item.id);
                                                     setMobileNavOpen(false);

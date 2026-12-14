@@ -1,6 +1,13 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import {
+    type ReactNode,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react';
 import { ButtonSpinner } from '@/components/ui/button-spinner';
+import { useMobileDrawerLock } from '@/hooks/use-lazy-tab';
 import {
     EmployeesModule,
     SbertDocumentsModule,
@@ -984,6 +991,8 @@ export default function UserPortal(props: UserPortalPageProps) {
         () => permittedItems[0]?.id ?? null,
     );
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+    useMobileDrawerLock(mobileNavOpen, closeMobileNav);
     const [loggingOut, setLoggingOut] = useState(false);
 
     useEffect(() => {
